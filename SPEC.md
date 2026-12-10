@@ -23,7 +23,8 @@ Sistema web para gerenciar o fluxo completo de serviços e estoque de uma loja e
   * `Retorno em Garantia`: vinculada a uma OS encerrada há menos de 90 dias (valor zerado, contabilizado no relatório de garantias).
 * **Status da OS:** `Aguardando Avaliação`, `Aguardando Aprovação do Cliente`, `Pausada (Imprevisto)`, `Em Execução`, `Pronta para Retirada`, `Encerrada` ou `Cancelada`.
 * **Dados do Cliente:** Nome completo e telefone com WhatsApp.
-* **Dados da Bicicleta:** Marca, modelo, cor e campo de texto para **acessórios entregues** (ex.: suporte de garrafa, lanterna, ciclocomputador).
+* **Dados da Bicicleta:** Marca, modelo e cor.
+* **Acessorios:** Campo de texto para **acessórios entregues** (ex.: suporte de garrafa, lanterna, ciclocomputador).
 * **Previsão de Entrega:** Data e turno (`Manhã` ou `Tarde`).
 * **Relato do Cliente:** Descrição do problema ou serviço solicitado.
 * **Itens da OS:** Lista de peças (quantidade, descrição, valor unitário) e serviços/mão de obra (descrição, valor).

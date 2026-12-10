@@ -1,0 +1,8 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/VeloceBike.Api/VeloceBike.Api.csproj" />
+  </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/VeloceBike.Tests/VeloceBike.Tests.csproj" />
+  </Folder>
+</Solution>

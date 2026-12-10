@@ -6,7 +6,7 @@
 - **Frontend:** HTML5, CSS3 e JavaScript puro (ES6+ com `fetch`), servidos diretamente pela pasta `wwwroot` do ASP.NET Core.
 - **Restrição de Frontend:** NÃO utilize frameworks ou bundlers (sem React, Vue, Angular, TypeScript, Node.js, npm ou Vite). Mantenha o código limpo, modular e responsivo para desktop (balcão) e tablet (oficina).
 - **Rede Local:** Configure o servidor para aceitar conexões na rede local (`http://0.0.0.0:5000`) para acesso simultâneo do PC do balcão e do tablet via Wi-Fi.
-- **Idioma:** Toda a interface, mensagens de validação e textos exibidos ao usuário devem estar em Português (Brasil). Código (classes, métodos, variáveis) em inglês ou português consistente.
+- **Idioma:** Toda a interface, mensagens de validação e textos exibidos ao usuário devem estar em Português (Brasil). Código (classes, métodos, variáveis) em português consistente.
 
 ## Escopo e Fidelidade
 - Siga estritamente as regras de negócio definidas em `SPEC.md`.

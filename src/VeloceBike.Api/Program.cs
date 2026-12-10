@@ -1,0 +1,47 @@
+using Microsoft.EntityFrameworkCore;
+using VeloceBike.Api.Data;
+using VeloceBike.Api.Middleware;
+using VeloceBike.Api.Servicos;
+
+var construtor = WebApplication.CreateBuilder(args);
+
+// Banco de dados SQLite local (arquivo veloce_bike.db na pasta do projeto)
+var caminhoBanco = Path.Combine(AppContext.BaseDirectory, "veloce_bike.db");
+construtor.Services.AddDbContext<AppDbContext>(opcoes =>
+    opcoes.UseSqlite($"Data Source={caminhoBanco}"));
+
+// Serviços de regras de negócio
+construtor.Services.AddScoped<PecaService>();
+construtor.Services.AddScoped<ClienteService>();
+construtor.Services.AddScoped<BicicletaService>();
+
+// Controllers (rotas definidas em arquivos individuais em Controllers/)
+construtor.Services.AddControllers();
+
+var app = construtor.Build();
+
+// Garante a estrutura do banco e semeia os 5 usuários iniciais
+using (var escopo = app.Services.CreateScope())
+{
+    var contexto = escopo.ServiceProvider.GetRequiredService<AppDbContext>();
+    contexto.Database.EnsureCreated();
+    BancoSeed.SemearUsuarios(contexto);
+}
+
+// Arquivos estáticos (frontend HTML/CSS/JS da pasta wwwroot)
+// UseDefaultFiles deve vir ANTES de UseStaticFiles para servir o index.html na raiz
+app.UseDefaultFiles();
+app.UseStaticFiles();
+
+// Tratamento centralizado das exceções personalizadas da aplicação
+app.UseMiddleware<MiddlewareTratamentoErros>();
+
+app.MapControllers();
+
+// Ouvindo na rede local (http://0.0.0.0:5000) — acessível também via http://localhost:5000
+app.Urls.Add("http://0.0.0.0:5000");
+
+app.Run();
+
+// Exposto para testes de integração futuros
+public partial class Program { }
