@@ -1,0 +1,19 @@
+# Artefatos de build do .NET
+bin/
+obj/
+
+# Banco de dados SQLite local (gerado pelas migrations e pelo seed)
+*.db
+*.db-shm
+*.db-wal
+
+# IDEs e editores
+.vs/
+.vscode/
+.idea/
+*.user
+*.suo
+
+# Logs e temporários
+*.log
+*.tmp
