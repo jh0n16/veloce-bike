@@ -61,13 +61,13 @@
 
 ### Etapa 1 — Cadastro e Estoque (Fundação)
 - [x] Criar projeto SOLUTION e projetos (Web API + xUnit)
-- [ ] Modelar entidades: Usuario, Peca, Cliente, Bicicleta, StatusOS, TipoOS
+- [x] Modelar entidades: Usuario, Peca, Cliente, Bicicleta, StatusOS, TipoOS
 - [x] Configurar EF Core com SQLite (`veloce_bike.db`)
 - [x] **Testes xUnit (escrever primeiro):** cadastro de Peca com estoque minimo; alteração de preço pelo Dono; verificação de alerta "Itens para Comprar" quando qty ≤ estoque_minimo
 - [x] Executar `dotnet test` e confirmar que os novos testes **falham** (fase vermelha do TDD)
-- [ ] Implementar CRUD básico de Pecas (cadastro, entrada de mercadoria, alteração de preços)
-- [ ] Implementar cadastro de Clientes e Bicicletas
-- [ ] Compilar e executar os testes novamente até todos passarem (fase verde)
+- [x] Implementar CRUD básico de Pecas (cadastro, entrada de mercadoria, alteração de preços)
+- [x] Implementar cadastro de Clientes e Bicicletas
+- [x] Compilar e executar os testes novamente até todos passarem (fase verde)
 
 ### Etapa 2 — Modelo de Ordem de Serviço
 - [ ] Modelar entidades: OrdemServico, TipoOS, StatusOS, ItemOS, AtribuicaoMecanico
