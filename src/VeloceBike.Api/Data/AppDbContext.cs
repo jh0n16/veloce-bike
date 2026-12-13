@@ -13,6 +13,9 @@ public class AppDbContext : DbContext
     public DbSet<Peca> Pecas => Set<Peca>();
     public DbSet<Cliente> Clientes => Set<Cliente>();
     public DbSet<Bicicleta> Bicicletas => Set<Bicicleta>();
+    public DbSet<OrdemServico> OrdensServico => Set<OrdemServico>();
+    public DbSet<ItemOS> ItensOS => Set<ItemOS>();
+    public DbSet<AtribuicaoMecanico> AtribuicoesMecanico => Set<AtribuicaoMecanico>();
 
     protected override void OnModelCreating(ModelBuilder modelo)
     {
@@ -54,6 +57,81 @@ public class AppDbContext : DbContext
             entidade.Property(b => b.Modelo).IsRequired().HasMaxLength(100);
             entidade.Property(b => b.Cor).HasMaxLength(50);
             entidade.Property(b => b.DataEntrada).IsRequired();
+        });
+
+        modelo.Entity<OrdemServico>(entidade =>
+        {
+            entidade.ToTable("OrdensServico");
+            entidade.HasKey(o => o.Id);
+            entidade.Property(o => o.NumeroOS).IsRequired();
+            entidade.Property(o => o.Ano).IsRequired();
+            entidade.Property(o => o.Tipo).HasConversion<string>().HasMaxLength(30);
+            entidade.Property(o => o.Status).HasConversion<string>().HasMaxLength(30);
+            entidade.Property(o => o.Turno).HasConversion<string>().HasMaxLength(10);
+            entidade.Property(o => o.RelatoCliente).HasMaxLength(2000);
+            entidade.Property(o => o.Acessorios).HasMaxLength(1000);
+            entidade.Property(o => o.ValorTotal).HasColumnType("TEXT");
+            entidade.HasIndex(o => new { o.Ano, o.NumeroOS }).IsUnique();
+
+            entidade.HasOne(o => o.Cliente)
+                .WithMany()
+                .HasForeignKey(o => o.ClienteId)
+                .OnDelete(DeleteBehavior.Restrict);
+
+            entidade.HasOne(o => o.Bicicleta)
+                .WithMany()
+                .HasForeignKey(o => o.BicicletaId)
+                .OnDelete(DeleteBehavior.Restrict);
+
+            entidade.HasOne(o => o.Usuario)
+                .WithMany()
+                .HasForeignKey(o => o.UsuarioId)
+                .OnDelete(DeleteBehavior.Restrict);
+
+            entidade.HasOne(o => o.OrdemServicoOriginal)
+                .WithMany()
+                .HasForeignKey(o => o.OrdemServicoOriginalId)
+                .OnDelete(DeleteBehavior.Restrict);
+
+            entidade.HasMany(o => o.Itens)
+                .WithOne(i => i.OrdemServico)
+                .HasForeignKey(i => i.OrdemServicoId)
+                .OnDelete(DeleteBehavior.Cascade);
+
+            entidade.HasMany(o => o.Atribuicoes)
+                .WithOne(a => a.OrdemServico)
+                .HasForeignKey(a => a.OrdemServicoId)
+                .OnDelete(DeleteBehavior.Cascade);
+        });
+
+        modelo.Entity<ItemOS>(entidade =>
+        {
+            entidade.ToTable("ItensOS");
+            entidade.HasKey(i => i.Id);
+            entidade.Property(i => i.Tipo).HasConversion<string>().HasMaxLength(20);
+            entidade.Property(i => i.Descricao).IsRequired().HasMaxLength(300);
+            entidade.Property(i => i.ValorUnitario).HasColumnType("TEXT");
+
+            entidade.HasOne(i => i.Peca)
+                .WithMany()
+                .HasForeignKey(i => i.PecaId)
+                .OnDelete(DeleteBehavior.SetNull);
+
+            entidade.HasOne(i => i.Usuario)
+                .WithMany()
+                .HasForeignKey(i => i.UsuarioId)
+                .OnDelete(DeleteBehavior.Restrict);
+        });
+
+        modelo.Entity<AtribuicaoMecanico>(entidade =>
+        {
+            entidade.ToTable("AtribuicoesMecanico");
+            entidade.HasKey(a => a.Id);
+
+            entidade.HasOne(a => a.Usuario)
+                .WithMany()
+                .HasForeignKey(a => a.UsuarioId)
+                .OnDelete(DeleteBehavior.Restrict);
         });
     }
 }

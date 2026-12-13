@@ -70,14 +70,14 @@
 - [x] Compilar e executar os testes novamente até todos passarem (fase verde)
 
 ### Etapa 2 — Modelo de Ordem de Serviço
-- [ ] Modelar entidades: OrdemServico, TipoOS, StatusOS, ItemOS, AtribuicaoMecanico
-- [ ] **Testes xUnit (escrever primeiro):** criação de OS Serviço Direto com itens; criação de OS Para Orcamento sem valor; vinculação OS-RetornoGarantia a OS anterior; numeração sequencial; flow de status transition
-- [ ] Executar `dotnet test` e confirmar que os novos testes **falham** (fase vermelha do TDD)
-- [ ] Implementar criação de OS das 3 tipos: Serviço Direto, Para Orcamento, Retorno em Garantia
-- [ ] Implementar status da OS com fluxo: Aguardando Avaliacao → Aguardando Aprovação → (Pausada Imprevisto ou Em Execução) → Pronta para Retirada → Encerrada/Cancelada
-- [ ] Implementar numeração sequencial automática da OS
-- [ ] Implementar dados da OS: cliente, bicicleta, previsão de entrega (data + turno), relato do cliente
-- [ ] Compilar e executar os testes novamente até todos passarem (fase verde)
+- [x] Modelar entidades: OrdemServico, TipoOS, StatusOS, ItemOS, AtribuicaoMecanico
+- [x] **Testes xUnit (escrever primeiro):** criação de OS Serviço Direto com itens; criação de OS Para Orcamento sem valor; vinculação OS-RetornoGarantia a OS anterior; numeração sequencial; flow de status transition
+- [x] Executar `dotnet test` e confirmar que os novos testes **falham** (fase vermelha do TDD)
+- [x] Implementar criação de OS das 3 tipos: Serviço Direto, Para Orcamento, Retorno em Garantia
+- [x] Implementar status da OS com fluxo: Aguardando Avaliacao → Aguardando Aprovação → (Pausada Imprevisto ou Em Execução) → Pronta para Retirada → Encerrada/Cancelada
+- [x] Implementar numeração sequencial automática da OS
+- [x] Implementar dados da OS: cliente, bicicleta, previsão de entrega (data + turno), relato do cliente
+- [x] Compilar e executar os testes novamente até todos passarem (fase verde)
 
 ### Etapa 3 — Fila de Prioridade e Descontos
 - [ ] **Testes xUnit (escrever primeiro):** disputa pela ultima unidade em estoque (prioridade Serviço Direto → primeiro orçamento aprovado); trava de desconto 10% no Pix; desconto acima de 10% bloqueado sem autenticação do Dono; ordenação da fila por previsão de entrega

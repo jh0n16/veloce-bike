@@ -1,3 +1,4 @@
+using System.Text.Json.Serialization;
 using Microsoft.EntityFrameworkCore;
 using VeloceBike.Api.Data;
 using VeloceBike.Api.Middleware;
@@ -14,17 +15,23 @@ construtor.Services.AddDbContext<AppDbContext>(opcoes =>
 construtor.Services.AddScoped<PecaService>();
 construtor.Services.AddScoped<ClienteService>();
 construtor.Services.AddScoped<BicicletaService>();
+construtor.Services.AddScoped<OrdemServicoService>();
 
 // Controllers (rotas definidas em arquivos individuais em Controllers/)
-construtor.Services.AddControllers();
+// Respostas JSON: enums como texto (ex.: "EmExecucao") e ciclos de navegação ignorados
+construtor.Services.AddControllers().AddJsonOptions(opcoes =>
+{
+    opcoes.JsonSerializerOptions.ReferenceHandler = ReferenceHandler.IgnoreCycles;
+    opcoes.JsonSerializerOptions.Converters.Add(new JsonStringEnumConverter());
+});
 
 var app = construtor.Build();
 
-// Garante a estrutura do banco e semeia os 5 usuários iniciais
+// Garante a estrutura do banco via migrations e semeia os 5 usuários iniciais
 using (var escopo = app.Services.CreateScope())
 {
     var contexto = escopo.ServiceProvider.GetRequiredService<AppDbContext>();
-    contexto.Database.EnsureCreated();
+    contexto.Database.Migrate();
     BancoSeed.SemearUsuarios(contexto);
 }
 
