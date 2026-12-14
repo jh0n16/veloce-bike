@@ -1,6 +1,7 @@
 # Especificação do Sistema — Oficina Veloce Bike (MVP - Versão 1)
 
 ## 1. Visão Geral e Ambiente de Uso
+
 Sistema web para gerenciar o fluxo completo de serviços e estoque de uma loja e oficina de bicicletas, substituindo fichas de papel e planilhas manuais.
 
 * **Dispositivos:**
@@ -16,6 +17,7 @@ Sistema web para gerenciar o fluxo completo de serviços e estoque de uma loja e
 ## 2. Cadastros e Ordem de Serviço (OS)
 
 ### Campos da Ordem de Serviço
+
 * **Número da OS** (sequencial automático) e **Data/hora de entrada**.
 * **Tipo de OS:**
   * `Serviço Direto`: serviços simples com preço tabelado fechado no balcão.
@@ -31,6 +33,7 @@ Sistema web para gerenciar o fluxo completo de serviços e estoque de uma loja e
 * **Financeiro da OS:** Valor de sinal pago (quando aplicável), desconto aplicado, valor total e mecânico responsável.
 
 ### Regras de Negócio da Oficina
+
 1. **Fila de Prioridade dos Mecânicos:**
    * **Prioridade 1:** `Serviço Direto` (entrega prevista para o mesmo dia).
    * **Prioridade 2:** OS `Para Orçamento` já aprovadas pelo cliente, ordenadas pela **previsão de entrega mais próxima**.
@@ -80,6 +83,7 @@ Sistema web para gerenciar o fluxo completo de serviços e estoque de uma loja e
 ## 5. Relatórios Gerenciais (Simples e Diretos)
 
 Filtro por período (ex.: dia atual, semana, mês) exibindo 3 blocos:
+
 1. **Faturamento e Descontos:** Total faturado separado entre *Mão de Obra* e *Peças* (somando OS encerradas e vendas avulsas), total por forma de pagamento e soma total dos descontos concedidos no período.
 2. **Prejuízos e Garantias:** Lista e custo total das peças baixadas por defeito/quebra na montagem, além da contagem de OS abertas como `Retorno em Garantia`.
 3. **Produtividade e Dinheiro Parado:** Quantidade de OS encerradas por cada mecânico no período, valor total preso em orçamentos aguardando aprovação e valor preso em bikes prontas há mais de 7 dias.
@@ -87,6 +91,7 @@ Filtro por período (ex.: dia atual, semana, mês) exibindo 3 blocos:
 ---
 
 ## 6. Fora do Escopo da V1 (Deixar para a V2)
+
 * Link público para o cliente acompanhar o status da OS pelo navegador sem falar com o balcão.
 * Cálculo e cobrança automática de diária de estadia (R$ 10/dia) após 30 dias de atraso na retirada.
 * Relatórios avançados de cálculo de comissão individual por mecânico.
@@ -94,7 +99,9 @@ Filtro por período (ex.: dia atual, semana, mês) exibindo 3 blocos:
 ---
 
 ## Instrução para o Agente de IA (Modo Plan)
+
 Analise esta especificação sem escrever código ainda. Proponha:
+
 1. A stack tecnológica mais simples e gratuita para rodar localmente na rede da loja (acessível pelo PC do balcão e pelo tablet da oficina via navegador).
 2. A modelagem das entidades e relacionamentos.
 3. Um plano de implementação dividido em etapas pequenas e testáveis (começando pelo cadastro/estoque, depois fluxo de OS, depois fechamento/relatórios).

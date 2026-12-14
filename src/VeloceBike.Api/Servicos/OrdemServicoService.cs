@@ -29,7 +29,8 @@ public class OrdemServicoService
         [StatusOS.AguardandoAprovacao] = [StatusOS.EmExecucao, StatusOS.Cancelada],
         [StatusOS.EmExecucao] = [StatusOS.ProntaParaRetirada, StatusOS.PausadaImprevisto, StatusOS.Cancelada],
         [StatusOS.PausadaImprevisto] = [StatusOS.EmExecucao, StatusOS.Cancelada],
-        [StatusOS.ProntaParaRetirada] = [StatusOS.Encerrada, StatusOS.Cancelada],
+        // Pronta para Retirada só avança para Encerrada (não permite cancelamento nesse status).
+        [StatusOS.ProntaParaRetirada] = [StatusOS.Encerrada],
         [StatusOS.Encerrada] = [],
         [StatusOS.Cancelada] = []
     };

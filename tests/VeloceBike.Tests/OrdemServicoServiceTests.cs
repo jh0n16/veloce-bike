@@ -539,7 +539,7 @@ public class OrdemServicoServiceTests
     }
 
     [Fact]
-    public async Task Cancelamento_permitido_desde_a_avaliacao_ate_a_pronta_para_retirada()
+    public async Task Cancelamento_permitido_ate_a_em_execucao_e_pronta_para_retirada_somente_encerra()
     {
         var (contexto, servico) = CriarServico();
         var cliente = await NovoCliente(contexto);
@@ -560,16 +560,19 @@ public class OrdemServicoServiceTests
         var cancelada2 = await servico.AlterarStatusAsync(emExecucao.Id, StatusOS.Cancelada);
         Assert.Equal(StatusOS.Cancelada, cancelada2.Status);
 
-        // Cancela pronta para retirada
+        // Pronta para retirada não permite cancelamento: só avança para Encerrada
         var pronta = await servico.CriarAsync(
             NovaOS(TipoOS.ServicoDireto, cliente, bike, usuario),
             [NovoItem(TipoItemOS.Servico, "Revisão", 1, 100m)]);
         await servico.AlterarStatusAsync(pronta.Id, StatusOS.EmExecucao);
         await servico.AlterarStatusAsync(pronta.Id, StatusOS.ProntaParaRetirada);
-        var cancelada3 = await servico.AlterarStatusAsync(pronta.Id, StatusOS.Cancelada);
-        Assert.Equal(StatusOS.Cancelada, cancelada3.Status);
+        await Assert.ThrowsAsync<ExcecaoRegraDeNegocio>(() =>
+            servico.AlterarStatusAsync(pronta.Id, StatusOS.Cancelada));
 
-        // Cancelada é estado final
+        var encerrada = await servico.AlterarStatusAsync(pronta.Id, StatusOS.Encerrada);
+        Assert.Equal(StatusOS.Encerrada, encerrada.Status);
+
+        // Encerrada é estado final
         await Assert.ThrowsAsync<ExcecaoRegraDeNegocio>(() =>
             servico.AlterarStatusAsync(pronta.Id, StatusOS.EmExecucao));
     }

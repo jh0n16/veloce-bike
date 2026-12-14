@@ -2,7 +2,7 @@
 
 ## 1. Stack Tecnológica Recomendada
 
-- **Backend:** ASP.NET Core Web API (.NET 8) com Minimal APIs
+- **Backend:** ASP.NET Core Web API (.NET 10) com Minimal APIs
 - **Banco de Dados:** SQLite (arquivo `veloce_bike.db`) via Entity Framework Core
 - **Frontend:** HTML5, CSS3 e JavaScript puro (ES6+) servidos da pasta `wwwroot`
 - **Autenticação:** Sistema simples de usuários em memória/config (sem provedor externo na V1)
