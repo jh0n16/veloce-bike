@@ -60,6 +60,7 @@
 ## 3. Plano de Implementação (5 Etapas Testáveis)
 
 ### Etapa 1 — Cadastro e Estoque (Fundação)
+
 - [x] Criar projeto SOLUTION e projetos (Web API + xUnit)
 - [x] Modelar entidades: Usuario, Peca, Cliente, Bicicleta, StatusOS, TipoOS
 - [x] Configurar EF Core com SQLite (`veloce_bike.db`)
@@ -70,6 +71,7 @@
 - [x] Compilar e executar os testes novamente até todos passarem (fase verde)
 
 ### Etapa 2 — Modelo de Ordem de Serviço
+
 - [x] Modelar entidades: OrdemServico, TipoOS, StatusOS, ItemOS, AtribuicaoMecanico
 - [x] **Testes xUnit (escrever primeiro):** criação de OS Serviço Direto com itens; criação de OS Para Orcamento sem valor; vinculação OS-RetornoGarantia a OS anterior; numeração sequencial; flow de status transition
 - [x] Executar `dotnet test` e confirmar que os novos testes **falham** (fase vermelha do TDD)
@@ -80,6 +82,7 @@
 - [x] Compilar e executar os testes novamente até todos passarem (fase verde)
 
 ### Etapa 3 — Fila de Prioridade e Descontos
+
 - [ ] **Testes xUnit (escrever primeiro):** disputa pela ultima unidade em estoque (prioridade Serviço Direto → primeiro orçamento aprovado); trava de desconto 10% no Pix; desconto acima de 10% bloqueado sem autenticação do Dono; ordenação da fila por previsão de entrega
 - [ ] Executar `dotnet test` e confirmar que os novos testes **falham** (fase vermelha do TDD)
 - [ ] Implementar regra de fila: Prioridade 1 = Serviço Direto (mesmo dia); Prioridade 2 = Orcamentos Aprovados por previsão de entrega próxima
@@ -89,6 +92,7 @@
 - [ ] Compilar e executar os testes novamente até todos passarem (fase verde)
 
 ### Etapa 4 — Fechamento, Sinal e Estoque
+
 - [ ] **Testes xUnit (escrever primeiro):** sinal 50% abatido no fechamento; cancelamento OS devolve Pecas ao estoque; Peca defeituosa baixa separada e remove da OS sem cobrar; estorno automático ao cancelar; conflito ultima unidade (Serviço Direto bloqueia orçamento)
 - [ ] Executar `dotnet test` e confirmar que os novos testes **falham** (fase vermelha do TDD)
 - [ ] Implementar sinal de 50% em Orcamento Aprovado que exige peça fora de estoque
@@ -99,6 +103,7 @@
 - [ ] Compilar e executar os testes novamente até todos passarem (fase verde)
 
 ### Etapa 5 — Relatórios e Alertas
+
 - [ ] **Testes xUnit (escrever primeiro):** faturamento período por forma de pagamento; descontos totais; contagem OS garantia; produtividade por mecânico; valor dinheiro parado; alerta bike parada >7dias
 - [ ] Executar `dotnet test` e confirmar que os novos testes **falham** (fase vermelha do TDD)
 - [ ] Implementar relatório Faturamento e Descontos (separado MaoObra vs Pecas, total por forma de pagamento, soma descontos período)
