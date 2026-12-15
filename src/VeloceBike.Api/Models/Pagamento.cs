@@ -17,6 +17,13 @@ public class Pagamento
 
     public DateTime DataHora { get; set; }
 
+    /// <summary>
+    /// Sinal de encomenda de 50% (Etapa 4): marca o recebimento como sinal
+    /// de peça fora de estoque. Entra na soma dos pagamentos do fechamento
+    /// e é abatido automaticamente do valor total.
+    /// </summary>
+    public bool EhSinal { get; set; }
+
     /// <summary>Usuário que registrou o recebimento.</summary>
     public int UsuarioId { get; set; }
 

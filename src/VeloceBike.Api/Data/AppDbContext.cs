@@ -17,6 +17,7 @@ public class AppDbContext : DbContext
     public DbSet<ItemOS> ItensOS => Set<ItemOS>();
     public DbSet<AtribuicaoMecanico> AtribuicoesMecanico => Set<AtribuicaoMecanico>();
     public DbSet<Pagamento> Pagamentos => Set<Pagamento>();
+    public DbSet<MovimentacaoEstoque> MovimentacoesEstoque => Set<MovimentacaoEstoque>();
 
     protected override void OnModelCreating(ModelBuilder modelo)
     {
@@ -151,6 +152,30 @@ public class AppDbContext : DbContext
             entidade.HasOne(p => p.Usuario)
                 .WithMany()
                 .HasForeignKey(p => p.UsuarioId)
+                .OnDelete(DeleteBehavior.Restrict);
+        });
+
+        modelo.Entity<MovimentacaoEstoque>(entidade =>
+        {
+            entidade.ToTable("MovimentacoesEstoque");
+            entidade.HasKey(m => m.Id);
+            entidade.Property(m => m.Tipo).HasConversion<string>().HasMaxLength(20);
+            entidade.Property(m => m.Motivo).HasMaxLength(500);
+            entidade.HasIndex(m => m.DataHora);
+
+            entidade.HasOne(m => m.Peca)
+                .WithMany()
+                .HasForeignKey(m => m.PecaId)
+                .OnDelete(DeleteBehavior.Restrict);
+
+            entidade.HasOne(m => m.Usuario)
+                .WithMany()
+                .HasForeignKey(m => m.UsuarioId)
+                .OnDelete(DeleteBehavior.Restrict);
+
+            entidade.HasOne(m => m.OrdemServico)
+                .WithMany()
+                .HasForeignKey(m => m.OrdemServicoId)
                 .OnDelete(DeleteBehavior.Restrict);
         });
     }

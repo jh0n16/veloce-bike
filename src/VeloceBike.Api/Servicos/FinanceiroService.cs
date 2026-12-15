@@ -6,8 +6,9 @@ using VeloceBike.Api.Models;
 namespace VeloceBike.Api.Servicos;
 
 /// <summary>
-/// Regras financeiras da OS (Etapa 3): trava de desconto e
-/// registro de pagamentos. Encerramento/baixa ficam na Etapa 4.
+/// Regras financeiras da OS (Etapa 3 e 4): trava de desconto,
+/// registro de pagamentos, sinal de encomenda de 50% e quitação
+/// exigida no encerramento.
 /// </summary>
 public class FinanceiroService
 {
@@ -103,6 +104,82 @@ public class FinanceiroService
             ValorPago = valorPago,
             DataHora = DateTime.Now,
             UsuarioId = usuarioId
+        };
+
+        _contexto.Pagamentos.Add(pagamento);
+        await _contexto.SaveChangesAsync();
+        return pagamento;
+    }
+
+    /// <summary>
+    /// Registra o recebimento do sinal de encomenda de 50% (SPEC, seção 4):
+    /// aplicável apenas a OS Para Orçamento com peça fora de estoque
+    /// (saldo insuficiente para os itens). O sinal é um Pagamento marcado
+    /// com <see cref="Pagamento.EhSinal"/>: já entra na soma dos pagamentos
+    /// e é abatido automaticamente no fechamento. Um único sinal por OS.
+    /// </summary>
+    public async Task<Pagamento> RegistrarSinalAsync(int ordemServicoId, int pecaId,
+        FormaPagamento forma, int usuarioId)
+    {
+        if (!Enum.IsDefined(forma))
+        {
+            throw new ExcecaoRegraDeNegocio(
+                "Forma de pagamento inválida (Pix, Dinheiro, CartaoDebito ou CartaoCredito).");
+        }
+
+        var ordem = await _contexto.OrdensServico
+            .Include(o => o.Itens)
+            .FirstOrDefaultAsync(o => o.Id == ordemServicoId)
+            ?? throw new ExcecaoRegistroNaoEncontrado("Ordem de Serviço não encontrada.");
+
+        if (ordem.Status is StatusOS.Encerrada or StatusOS.Cancelada)
+        {
+            throw new ExcecaoRegraDeNegocio(
+                "Não é possível registrar sinal em OS encerrada ou cancelada.");
+        }
+
+        if (ordem.Tipo != TipoOS.ParaOrcamento)
+        {
+            throw new ExcecaoRegraDeNegocio(
+                "Sinal de encomenda aplicável apenas a OS Para Orçamento.");
+        }
+
+        var item = ordem.Itens.FirstOrDefault(i => i.PecaId == pecaId)
+            ?? throw new ExcecaoRegraDeNegocio(
+                "A peça informada não integra os itens desta OS.");
+
+        var peca = await _contexto.Pecas.FirstOrDefaultAsync(p => p.Id == pecaId)
+            ?? throw new ExcecaoRegistroNaoEncontrado("Peça não encontrada.");
+
+        // Só há encomenda (e sinal) se a peça não pode ser atendida pelo saldo
+        if (item.Reservada || peca.SaldoDisponivel >= item.Quantidade)
+        {
+            throw new ExcecaoRegraDeNegocio(
+                "A peça já está disponível em estoque: não há encomenda pendente que justifique o sinal.");
+        }
+
+        if (await _contexto.Pagamentos.AnyAsync(p => p.OrdemServicoId == ordem.Id && p.EhSinal))
+        {
+            throw new ExcecaoRegraDeNegocio("Já existe um sinal registrado para esta OS.");
+        }
+
+        if (!await _contexto.Usuarios.AnyAsync(u => u.Id == usuarioId))
+        {
+            throw new ExcecaoRegistroNaoEncontrado("Usuário não encontrado.");
+        }
+
+        // 50% do preço de venda da peça encomendada × quantidade do item
+        var valorSinal = Math.Round(
+            peca.PrecoVenda * item.Quantidade * 0.5m, 2, MidpointRounding.AwayFromZero);
+
+        var pagamento = new Pagamento
+        {
+            OrdemServicoId = ordem.Id,
+            Forma = forma,
+            ValorPago = valorSinal,
+            DataHora = DateTime.Now,
+            UsuarioId = usuarioId,
+            EhSinal = true
         };
 
         _contexto.Pagamentos.Add(pagamento);

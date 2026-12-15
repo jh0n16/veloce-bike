@@ -94,14 +94,14 @@
 
 ### Etapa 4 — Fechamento, Sinal e Estoque
 
-- [ ] **Testes xUnit (escrever primeiro):** sinal 50% abatido no fechamento; cancelamento OS devolve Pecas ao estoque; Peca defeituosa baixa separada e remove da OS sem cobrar; estorno automático ao cancelar; conflito ultima unidade (Serviço Direto bloqueia orçamento)
-- [ ] Executar `dotnet test` e confirmar que os novos testes **falham** (fase vermelha do TDD)
-- [ ] Implementar sinal de 50% em Orcamento Aprovado que exige peça fora de estoque
-- [ ] Implementar abort/estorno automático de Pecas reservadas ao cancelar OS
-- [ ] Implementar baixa definitiva de Pecas quando OS é encerrada e paga
-- [ ] Implementar baixa separada Perda/Defeito ao registrar Peca avariada (sem cobrar cliente)
-- [ ] Implementar devolução de Pecas ao cancelar OS
-- [ ] Compilar e executar os testes novamente até todos passarem (fase verde)
+- [x] **Testes xUnit (escrever primeiro):** sinal 50% abatido no fechamento; cancelamento OS devolve Pecas ao estoque; Peca defeituosa baixa separada e remove da OS sem cobrar; estorno automático ao cancelar; conflito ultima unidade (Serviço Direto bloqueia orçamento)
+- [x] Executar `dotnet test` e confirmar que os novos testes **falham** (fase vermelha do TDD)
+- [x] Implementar sinal de 50% em Orcamento Aprovado que exige peça fora de estoque
+- [x] Implementar abort/estorno automático de Pecas reservadas ao cancelar OS
+- [x] Implementar baixa definitiva de Pecas quando OS é encerrada e paga
+- [x] Implementar baixa separada Perda/Defeito ao registrar Peca avariada (sem cobrar cliente)
+- [x] Implementar devolução de Pecas ao cancelar OS
+- [x] Compilar e executar os testes novamente até todos passarem (fase verde)
 
 ### Etapa 5 — Relatórios e Alertas
 

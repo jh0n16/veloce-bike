@@ -15,6 +15,13 @@ public class ItemOS
     /// <summary>Peça do estoque vinculada ao item (quando for item do tipo Peca).</summary>
     public int? PecaId { get; set; }
 
+    /// <summary>
+    /// Indica que a quantidade deste item está abatida na
+    /// <c>QuantidadeReservada</c> da peça (Etapa 4). Base do estorno
+    /// no cancelamento e da baixa definitiva no encerramento.
+    /// </summary>
+    public bool Reservada { get; set; }
+
     /// <summary>Usuário que registrou o item.</summary>
     public int UsuarioId { get; set; }
 

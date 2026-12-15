@@ -126,9 +126,10 @@ public class Etapa3Tests
         return os;
     }
 
-    /// <summary>Cria uma OS Retorno em Garantia vinculada a uma OS encerrada.</summary>
+    /// <summary>Cria uma OS Retorno em Garantia vinculada a uma OS encerrada (paga — Etapa 4).</summary>
     private static async Task<OrdemServico> CriarGarantiaAsync(
-        OrdemServicoService ordens, Cliente cliente, Bicicleta bike, Usuario usuario,
+        OrdemServicoService ordens, FinanceiroService financeiro,
+        Cliente cliente, Bicicleta bike, Usuario usuario,
         DateOnly? previsao = null)
     {
         var original = await ordens.CriarAsync(
@@ -136,6 +137,7 @@ public class Etapa3Tests
             [NovoItem(TipoItemOS.Servico, "Revisão geral", 1, 120m)]);
         await ordens.AlterarStatusAsync(original.Id, StatusOS.EmExecucao);
         await ordens.AlterarStatusAsync(original.Id, StatusOS.ProntaParaRetirada);
+        await financeiro.RegistrarPagamentoAsync(original.Id, FormaPagamento.Pix, 120m, usuario.Id);
         await ordens.AlterarStatusAsync(original.Id, StatusOS.Encerrada);
 
         var garantia = NovaOS(TipoOS.RetornoGarantia, cliente, bike, usuario, previsao);
@@ -287,14 +289,14 @@ public class Etapa3Tests
     [Fact]
     public async Task Fila_coloca_retorno_garantia_no_fim_independente_da_previsao()
     {
-        var (contexto, ordens, _, _) = CriarServicos();
+        var (contexto, ordens, _, financeiro) = CriarServicos();
         var cliente = await NovoCliente(contexto);
         var bike = await NovaBicicleta(contexto);
         var usuario = await NovoUsuario(contexto);
         var hoje = DateOnly.FromDateTime(DateTime.Today);
 
         // Garantia com previsão mais próxima que o orçamento
-        var garantia = await CriarGarantiaAsync(ordens, cliente, bike, usuario, hoje.AddDays(1));
+        var garantia = await CriarGarantiaAsync(ordens, financeiro, cliente, bike, usuario, hoje.AddDays(1));
         await ordens.AlterarStatusAsync(garantia.Id, StatusOS.EmExecucao);
 
         var sd = await ordens.CriarAsync(
@@ -499,6 +501,7 @@ public class Etapa3Tests
             [NovoItem(TipoItemOS.Servico, "Revisão", 1, 100m)]);
         await ordens.AlterarStatusAsync(encerrada.Id, StatusOS.EmExecucao);
         await ordens.AlterarStatusAsync(encerrada.Id, StatusOS.ProntaParaRetirada);
+        await financeiro.RegistrarPagamentoAsync(encerrada.Id, FormaPagamento.Pix, 100m, usuario.Id);
         await ordens.AlterarStatusAsync(encerrada.Id, StatusOS.Encerrada);
 
         await Assert.ThrowsAsync<ExcecaoRegraDeNegocio>(() =>

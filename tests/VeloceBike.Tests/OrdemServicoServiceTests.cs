@@ -87,13 +87,16 @@ public class OrdemServicoServiceTests
     }
 
     /// <summary>
-    /// Cria uma OS Serviço Direto e leva até Encerrada (Avaliação → Execução → Pronta → Encerrada).
+    /// Cria uma OS Serviço Direto e leva até Encerrada
+    /// (Avaliação → Execução → Pronta → paga → Encerrada).
+    /// Desde a Etapa 4 o encerramento exige o pagamento total.
     /// </summary>
     private static async Task<OrdemServico> CriarOSEncerrada(AppDbContext contexto, OrdemServicoService servico)
     {
         var cliente = await NovoCliente(contexto);
         var bike = await NovaBicicleta(contexto);
         var usuario = await NovoUsuario(contexto);
+        var financeiro = new FinanceiroService(contexto);
 
         var os = await servico.CriarAsync(
             NovaOS(TipoOS.ServicoDireto, cliente, bike, usuario),
@@ -101,6 +104,7 @@ public class OrdemServicoServiceTests
 
         await servico.AlterarStatusAsync(os.Id, StatusOS.EmExecucao);
         await servico.AlterarStatusAsync(os.Id, StatusOS.ProntaParaRetirada);
+        await financeiro.RegistrarPagamentoAsync(os.Id, FormaPagamento.Pix, os.ValorTotal, usuario.Id);
         await servico.AlterarStatusAsync(os.Id, StatusOS.Encerrada);
 
         return os;
@@ -518,6 +522,7 @@ public class OrdemServicoServiceTests
         var cliente = await NovoCliente(contexto);
         var bike = await NovaBicicleta(contexto);
         var usuario = await NovoUsuario(contexto);
+        var financeiro = new FinanceiroService(contexto);
 
         var os = await servico.CriarAsync(
             NovaOS(TipoOS.ServicoDireto, cliente, bike, usuario),
@@ -525,6 +530,7 @@ public class OrdemServicoServiceTests
 
         await servico.AlterarStatusAsync(os.Id, StatusOS.EmExecucao);
         await servico.AlterarStatusAsync(os.Id, StatusOS.ProntaParaRetirada);
+        await financeiro.RegistrarPagamentoAsync(os.Id, FormaPagamento.Pix, os.ValorTotal, usuario.Id);
         var encerrada = await servico.AlterarStatusAsync(os.Id, StatusOS.Encerrada);
 
         Assert.Equal(StatusOS.Encerrada, encerrada.Status);
@@ -569,6 +575,13 @@ public class OrdemServicoServiceTests
         await Assert.ThrowsAsync<ExcecaoRegraDeNegocio>(() =>
             servico.AlterarStatusAsync(pronta.Id, StatusOS.Cancelada));
 
+        // Encerramento exige pagamento total (Etapa 4)
+        var financeiro = new FinanceiroService(contexto);
+        await Assert.ThrowsAsync<ExcecaoRegraDeNegocio>(() =>
+            servico.AlterarStatusAsync(pronta.Id, StatusOS.Encerrada));
+
+        await financeiro.RegistrarPagamentoAsync(pronta.Id, FormaPagamento.Pix,
+            pronta.ValorTotal, usuario.Id);
         var encerrada = await servico.AlterarStatusAsync(pronta.Id, StatusOS.Encerrada);
         Assert.Equal(StatusOS.Encerrada, encerrada.Status);
 

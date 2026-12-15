@@ -145,6 +145,28 @@ public class OrdensServicoController : ControllerBase
         return Ok(atribuicao);
     }
 
+    [HttpPost("{id:int}/sinal")]
+    public async Task<IActionResult> RegistrarSinal(int id, SinalRequest request)
+    {
+        if (!Enum.TryParse<FormaPagamento>(request.FormaPagamento, ignoreCase: true, out var forma) ||
+            !Enum.IsDefined(forma))
+        {
+            throw new ExcecaoRegraDeNegocio(
+                "Forma de pagamento inválida (Pix, Dinheiro, CartaoDebito ou CartaoCredito).");
+        }
+
+        var sinal = await _financeiro.RegistrarSinalAsync(id, request.PecaId, forma, request.UsuarioId);
+        return CreatedAtAction(nameof(ObterPorId), new { id }, sinal);
+    }
+
+    [HttpPost("{id:int}/pecas-defeituosas")]
+    public async Task<IActionResult> RegistrarPecaDefeituosa(int id, PecaDefeituosaRequest request)
+    {
+        var movimento = await _servico.RegistrarPecaDefeituosaAsync(
+            id, request.PecaId, request.Quantidade, request.Motivo ?? string.Empty, request.UsuarioId);
+        return Ok(movimento);
+    }
+
     private static ItemOS ConverterItem(ItemOSRequest request, int? usuarioPadrao)
     {
         if (!Enum.TryParse<TipoItemOS>(request.Tipo, ignoreCase: true, out var tipo) ||
@@ -196,3 +218,9 @@ public record DescontoRequest(decimal Percentual, string FormaPagamento, string 
 
 // Requisição de registro de pagamento (Etapa 3)
 public record PagamentoRequest(string FormaPagamento, decimal ValorPago, int UsuarioId);
+
+// Requisição do sinal de encomenda de 50% (Etapa 4)
+public record SinalRequest(int PecaId, string FormaPagamento, int UsuarioId);
+
+// Requisição de baixa por Perda/Defeito de peça avariada (Etapa 4)
+public record PecaDefeituosaRequest(int PecaId, int Quantidade, string? Motivo, int UsuarioId);

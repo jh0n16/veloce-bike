@@ -113,6 +113,9 @@ namespace VeloceBike.Api.Data.Migracoes
                     b.Property<int>("Quantidade")
                         .HasColumnType("INTEGER");
 
+                    b.Property<bool>("Reservada")
+                        .HasColumnType("INTEGER");
+
                     b.Property<string>("Tipo")
                         .IsRequired()
                         .HasMaxLength(20)
@@ -133,6 +136,50 @@ namespace VeloceBike.Api.Data.Migracoes
                     b.HasIndex("UsuarioId");
 
                     b.ToTable("ItensOS", (string)null);
+                });
+
+            modelBuilder.Entity("VeloceBike.Api.Models.MovimentacaoEstoque", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("INTEGER");
+
+                    b.Property<DateTime>("DataHora")
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("Motivo")
+                        .IsRequired()
+                        .HasMaxLength(500)
+                        .HasColumnType("TEXT");
+
+                    b.Property<int?>("OrdemServicoId")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<int>("PecaId")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<int>("Quantidade")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<string>("Tipo")
+                        .IsRequired()
+                        .HasMaxLength(20)
+                        .HasColumnType("TEXT");
+
+                    b.Property<int>("UsuarioId")
+                        .HasColumnType("INTEGER");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("DataHora");
+
+                    b.HasIndex("OrdemServicoId");
+
+                    b.HasIndex("PecaId");
+
+                    b.HasIndex("UsuarioId");
+
+                    b.ToTable("MovimentacoesEstoque", (string)null);
                 });
 
             modelBuilder.Entity("VeloceBike.Api.Models.OrdemServico", b =>
@@ -225,6 +272,9 @@ namespace VeloceBike.Api.Data.Migracoes
 
                     b.Property<DateTime>("DataHora")
                         .HasColumnType("TEXT");
+
+                    b.Property<bool>("EhSinal")
+                        .HasColumnType("INTEGER");
 
                     b.Property<string>("Forma")
                         .IsRequired()
@@ -348,6 +398,32 @@ namespace VeloceBike.Api.Data.Migracoes
                         .WithMany()
                         .HasForeignKey("PecaId")
                         .OnDelete(DeleteBehavior.SetNull);
+
+                    b.HasOne("VeloceBike.Api.Models.Usuario", "Usuario")
+                        .WithMany()
+                        .HasForeignKey("UsuarioId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.Navigation("OrdemServico");
+
+                    b.Navigation("Peca");
+
+                    b.Navigation("Usuario");
+                });
+
+            modelBuilder.Entity("VeloceBike.Api.Models.MovimentacaoEstoque", b =>
+                {
+                    b.HasOne("VeloceBike.Api.Models.OrdemServico", "OrdemServico")
+                        .WithMany()
+                        .HasForeignKey("OrdemServicoId")
+                        .OnDelete(DeleteBehavior.Restrict);
+
+                    b.HasOne("VeloceBike.Api.Models.Peca", "Peca")
+                        .WithMany()
+                        .HasForeignKey("PecaId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
 
                     b.HasOne("VeloceBike.Api.Models.Usuario", "Usuario")
                         .WithMany()

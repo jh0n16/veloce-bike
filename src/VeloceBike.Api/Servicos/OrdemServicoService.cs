@@ -6,9 +6,10 @@ using VeloceBike.Api.Models;
 namespace VeloceBike.Api.Servicos;
 
 /// <summary>
-/// Regras de negócio da Ordem de Serviço (Etapa 2):
+/// Regras de negócio da Ordem de Serviço (Etapa 2 e 4):
 /// criação dos 3 tipos, fluxo de status, numeração sequencial por ano,
-/// itens da OS e atribuição de mecânico.
+/// itens da OS, atribuição de mecânico, estorno no cancelamento,
+/// baixa definitiva no encerramento e baixa por Perda/Defeito.
 /// </summary>
 public class OrdemServicoService
 {
@@ -117,17 +118,31 @@ public class OrdemServicoService
             }
         }
 
+        var itensComPeca = listaItens.Where(i => i.PecaId.HasValue).ToList();
+
         // Reserva de peças do Serviço Direto na abertura (Etapa 3):
         // sem preempção — se o saldo não bastar, a criação falha.
+        // Valida tudo antes de mutar o estoque: se algo faltar, nada é
+        // alterado no contexto e a OS não fica órfã.
         if (ordem.Tipo == TipoOS.ServicoDireto)
         {
-            foreach (var item in listaItens.Where(i => i.PecaId.HasValue))
+            foreach (var item in itensComPeca)
             {
-                await _estoque.ReservarAsync(item.PecaId!.Value, item.Quantidade);
+                await _estoque.ValidarDisponibilidadeAsync(item.PecaId!.Value, item.Quantidade);
             }
         }
 
         _contexto.OrdensServico.Add(ordem);
+
+        if (ordem.Tipo == TipoOS.ServicoDireto)
+        {
+            foreach (var item in itensComPeca)
+            {
+                await _estoque.ReservarAsync(item.PecaId!.Value, item.Quantidade, ordem);
+                item.Reservada = true;
+            }
+        }
+
         await _contexto.SaveChangesAsync();
         return ordem;
     }
@@ -197,14 +212,49 @@ public class OrdemServicoService
             }
         }
 
+        // Fechamento só com a OS quitada (Etapa 4): a soma dos pagamentos,
+        // incluindo o sinal de 50%, precisa cobrir o valor total.
+        // Validado antes de qualquer mutação (status e estoque intactos se falhar).
+        if (novoStatus == StatusOS.Encerrada)
+        {
+            var pagamentos = await _contexto.Pagamentos
+                .Where(p => p.OrdemServicoId == ordem.Id)
+                .ToListAsync();
+            var totalPago = pagamentos.Sum(p => p.ValorPago);
+
+            if (totalPago < ordem.ValorTotal)
+            {
+                throw new ExcecaoRegraDeNegocio(
+                    $"Encerramento bloqueado: saldo em aberto de {ordem.ValorTotal - totalPago}. " +
+                    "Confirme o pagamento total antes de encerrar a OS.");
+            }
+        }
+
         // Aprovação do orçamento: reserva as peças dos itens (Etapa 3).
         // Sem preempção — se o saldo não bastar, a aprovação é bloqueada e
         // o status permanece o mesmo (persistência acontece só no final).
         if (ordem.Status == StatusOS.AguardandoAprovacao && novoStatus == StatusOS.EmExecucao)
         {
-            foreach (var item in ordem.Itens.Where(i => i.PecaId.HasValue))
+            await ReservarPecasPendentesAsync(ordem);
+        }
+
+        // Retorno em Garantia entra em execução com reserva de peças (Etapa 4):
+        // o estoque sai normalmente, mesmo com valor zerado para o cliente.
+        if (ordem.Status == StatusOS.AguardandoAvaliacao &&
+            novoStatus == StatusOS.EmExecucao &&
+            ordem.Tipo == TipoOS.RetornoGarantia)
+        {
+            await ReservarPecasPendentesAsync(ordem);
+        }
+
+        // Cancelamento: estorno automático das peças reservadas (Etapa 4).
+        // Itens nunca reservados (orçamento não aprovado) não são tocados.
+        if (novoStatus == StatusOS.Cancelada)
+        {
+            foreach (var item in ordem.Itens.Where(i => i.PecaId.HasValue && i.Reservada))
             {
-                await _estoque.ReservarAsync(item.PecaId!.Value, item.Quantidade);
+                await _estoque.EstornarAsync(item.PecaId!.Value, item.Quantidade, ordem);
+                item.Reservada = false;
             }
         }
 
@@ -213,11 +263,40 @@ public class OrdemServicoService
 
         if (novoStatus == StatusOS.Encerrada)
         {
+            // Baixa definitiva das peças reservadas (Etapa 4):
+            // sai do estoque físico e das reservas de uma vez.
+            foreach (var item in ordem.Itens.Where(i => i.PecaId.HasValue && i.Reservada))
+            {
+                await _estoque.BaixarAsync(item.PecaId!.Value, item.Quantidade, ordem);
+                item.Reservada = false;
+            }
+
             ordem.DataHoraEncerramento = DateTime.Now;
         }
 
         await _contexto.SaveChangesAsync();
         return ordem;
+    }
+
+    /// <summary>
+    /// Reserva em lote as peças dos itens ainda não reservados.
+    /// Valida tudo antes de mutar o estoque (sem preempção): se alguma
+    /// peça não tiver saldo, nada é alterado e a transição é bloqueada.
+    /// </summary>
+    private async Task ReservarPecasPendentesAsync(OrdemServico ordem)
+    {
+        var pendentes = ordem.Itens.Where(i => i.PecaId.HasValue && !i.Reservada).ToList();
+
+        foreach (var item in pendentes)
+        {
+            await _estoque.ValidarDisponibilidadeAsync(item.PecaId!.Value, item.Quantidade);
+        }
+
+        foreach (var item in pendentes)
+        {
+            await _estoque.ReservarAsync(item.PecaId!.Value, item.Quantidade, ordem);
+            item.Reservada = true;
+        }
     }
 
     /// <summary>
@@ -244,8 +323,29 @@ public class OrdemServicoService
             throw new ExcecaoRegistroNaoEncontrado("Usuário responsável não encontrado.");
         }
 
+        // Reserva imediata quando a OS já compromete estoque (Etapa 4):
+        // Serviço Direto (sempre) e OS já aprovada/em execução.
+        // Orçamento antes da aprovação e Garantia antes da execução reservam
+        // depois, nos respectivos fluxos de status — evita reserva em dobro.
+        var reservarAgora = item.PecaId.HasValue &&
+            (ordem.Tipo == TipoOS.ServicoDireto ||
+             ordem.Status is StatusOS.EmExecucao or StatusOS.PausadaImprevisto
+                 or StatusOS.ProntaParaRetirada);
+
+        if (reservarAgora)
+        {
+            await _estoque.ValidarDisponibilidadeAsync(item.PecaId!.Value, item.Quantidade);
+        }
+
         item.OrdemServicoId = ordem.Id;
         ordem.Itens.Add(item);
+
+        if (reservarAgora)
+        {
+            await _estoque.ReservarAsync(item.PecaId!.Value, item.Quantidade, ordem);
+            item.Reservada = true;
+        }
+
         // Recalcula a partir dos itens, mantendo o desconto já aplicado (Etapa 3)
         var baseValor = CalcularValorTotal(ordem.Tipo, ordem.Itens);
         ordem.ValorTotal = Math.Round(
@@ -253,6 +353,72 @@ public class OrdemServicoService
 
         await _contexto.SaveChangesAsync();
         return item;
+    }
+
+    /// <summary>
+    /// Registra peça avariada com Baixa por Perda/Defeito (Etapa 4):
+    /// 1) escritura o prejuízo no estoque físico com motivo obrigatório;
+    /// 2) libera a reserva da peça avariada;
+    /// 3) reserva outra unidade boa para a OS quando houver saldo.
+    /// O item é mantido com o valor combinado — o cliente não paga nada
+    /// extra pela substituição.
+    /// </summary>
+    public async Task<MovimentacaoEstoque> RegistrarPecaDefeituosaAsync(int ordemServicoId,
+        int pecaId, int quantidade, string motivo, int usuarioId)
+    {
+        var ordem = await _contexto.OrdensServico
+            .Include(o => o.Itens)
+            .FirstOrDefaultAsync(o => o.Id == ordemServicoId)
+            ?? throw new ExcecaoRegistroNaoEncontrado("Ordem de Serviço não encontrada.");
+
+        if (ordem.Status is StatusOS.Encerrada or StatusOS.Cancelada)
+        {
+            throw new ExcecaoRegraDeNegocio(
+                "Baixa por Perda/Defeito permitida apenas em OS em andamento.");
+        }
+
+        if (quantidade <= 0)
+        {
+            throw new ExcecaoRegraDeNegocio("A quantidade deve ser maior que zero.");
+        }
+
+        if (string.IsNullOrWhiteSpace(motivo))
+        {
+            throw new ExcecaoRegraDeNegocio(
+                "O motivo da baixa por Perda/Defeito é obrigatório.");
+        }
+
+        if (!await _contexto.Usuarios.AnyAsync(u => u.Id == usuarioId))
+        {
+            throw new ExcecaoRegistroNaoEncontrado("Usuário não encontrado.");
+        }
+
+        var item = ordem.Itens.FirstOrDefault(i =>
+                i.PecaId == pecaId && i.Reservada && i.Quantidade >= quantidade)
+            ?? throw new ExcecaoRegraDeNegocio(
+                "A peça não está reservada nesta OS para baixa por Perda/Defeito.");
+
+        // 1) Prejuízo: unidade avariada sai do estoque físico (com motivo)
+        var movimento = await _estoque.RegistrarPerdaAsync(
+            pecaId, quantidade, motivo, usuarioId, ordem);
+
+        // 2) Libera a reserva antiga do item para reavaliar a substituta
+        await _estoque.EstornarAsync(pecaId, item.Quantidade, ordem);
+
+        // 3) Reserva outra unidade boa para a OS; sem saldo disponível, a
+        //    reserva fica liberada e o balcão trata a peça como encomenda.
+        var peca = await _contexto.Pecas.FirstAsync(p => p.Id == pecaId);
+        if (peca.SaldoDisponivel >= item.Quantidade)
+        {
+            await _estoque.ReservarAsync(pecaId, item.Quantidade, ordem);
+        }
+        else
+        {
+            item.Reservada = false;
+        }
+
+        await _contexto.SaveChangesAsync();
+        return movimento;
     }
 
     /// <summary>
