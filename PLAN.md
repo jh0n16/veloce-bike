@@ -5,7 +5,7 @@
 - **Backend:** ASP.NET Core Web API (.NET 10) com Minimal APIs
 - **Banco de Dados:** SQLite (arquivo `veloce_bike.db`) via Entity Framework Core
 - **Frontend:** HTML5, CSS3 e JavaScript puro (ES6+) servidos da pasta `wwwroot`
-- **Autenticação:** Sistema simples de usuários em memória/config (sem provedor externo na V1)
+- **Autenticação:** Cookie de sessão + tabela `Usuario` (senha em hash SHA-256), sem provedor externo na V1
 - **Rede:** Kestrel ouvindo em `http://0.0.0.0:5000` para acesso local Wi-Fi
 - **Testes:** xUnit com SQLite em memória
 - **Ferramentas:** `dotnet new`, `dotnet build`, `dotnet test` — tudo gratuito e rodando localmente
@@ -116,8 +116,19 @@
 
 ### Etapa 6 — Front-end da Aplicação
 
-> Esta é a **única** etapa do plano com menções a front-end. As demais etapas tratam exclusivamente de backend (regras de negócio, API e testes xUnit).
+> Esta é a **única** etapa do plano com menções a front-end. As demais etapas tratam exclusivamente de backend (regras de negócio, API e testes xUnit). O **sistema de login** é a única parte desta etapa desenvolvida em backend, seguindo TDD.
 
+- [ ] **Testes xUnit (escrever primeiro):** autenticação com credenciais válidas (senha SHA-256 do seed); senha errada, usuário inexistente ou inativo → exceção; troca de senha só aceita a última senha utilizada; senha atual errada → exceção; nova senha com menos de 4 caracteres ou igual à atual → exceção
+- [ ] Executar `dotnet test` e confirmar que os novos testes **falham** (fase vermelha do TDD)
+- [ ] Implementar `AutenticacaoService`: valida nome + senha (hash SHA-256) contra a tabela `Usuario`, bloqueia inativos e implementa `TrocarSenhaAsync` (confere a senha atual, aplica as regras da nova senha e grava o novo hash)
+- [ ] Implementar exceções do login: `ExcecaoCredenciaisInvalidas` (herda de `ExcecaoVeloceBike` → HTTP 401 no `MiddlewareTratamentoErros`) para falha de autenticação; senha atual errada na troca → `ExcecaoNaoAutorizado` (403 — assim o front exibe o erro sem deslogar o usuário); nova senha inválida → `ExcecaoRegraDeNegocio` (400)
+- [ ] Implementar cookie de sessão (ASP.NET Core Cookie Authentication, sem provedor externo) com endpoints `POST /api/autenticacao/login`, `POST /api/autenticacao/logout`, `GET /api/autenticacao/usuario-atual` e `PUT /api/autenticacao/senha` (corpo `{ senhaAtual, novaSenha }`); sessão permanece válida após a troca de senha
+- [ ] Proteger todas as rotas da API (política global `[Authorize]`, `[AllowAnonymous]` no login e na saúde; 401/403 em JSON, sem redirecionamento) e derivar `UsuarioId`/`Perfil` da sessão no servidor — remover `UsuarioPerfil`/`UsuarioId` do corpo das requisições (os services continuam recebendo os valores por parâmetro)
+- [ ] Tela de login (nome + senha rápida, mensagens de erro em PT-BR), bloqueio da interface até autenticar, cabeçalho com usuário logado + perfil e botão "Sair"
+- [ ] Modal "Alterar senha" (senha atual, nova e confirmação; mínimo 4 caracteres e diferente da atual; erros do servidor em PT-BR)
+- [ ] Ocultar/exibir botões por perfil no front-end (apenas visual — quem valida as regras é o servidor)
+- [ ] Compilar e executar os testes novamente até todos passarem (fase verde)
+- [ ] Validação manual com curl/navegador do fluxo de acesso: login OK, 401 sem cookie, 403 sem perfil ou com senha atual errada, troca de senha e logout encerrando a sessão
 - [ ] Criar estrutura base em `wwwroot` (index, CSS responsivo balcão/tablet, JS ES6+ modular com `fetch`)
 - [ ] Tela inicial com alertas: "Itens para Comprar" e "Bicicleta Parada" (>7 dias)
 - [ ] Cadastros: Peças (entrada de mercadoria, preços), Clientes, Bicicletas
@@ -127,7 +138,7 @@
 - [ ] Botões WhatsApp (`wa.me`) para aprovação de orçamento e "pronta para retirada"
 - [ ] Relatórios (3 blocos do SPEC) e painel do Dono
 - [ ] Consumo de todas as rotas da API — o frontend HTML/JS básico pode consumir a API (rotas GET/listagem funcionam)
-- [ ] Validação manual no navegador (desktop + tablet) — sem testes xUnit nesta etapa (a abordagem TDD vale para as etapas de backend 1 a 5)
+- [ ] Validação manual no navegador (desktop + tablet) — os itens de interface não têm testes xUnit; o sistema de login (backend) seguiu TDD com os testes acima
 
 ## 4. Critérios de Conclusão de Cada Etapa
 
@@ -136,7 +147,7 @@
 3. API responde nas rotas esperadas (pode testar com curl ou navegador)
 4. Nenhuma regra de negócio do SPEC.md foi violada na implementação
 5. **Abordagem TDD:** os testes xUnit são escritos **primeiro**, antes de qualquer código de implementação. No primeiro momento o desenvolvimento é feito **com base na falha dos testes**: execute `dotnet test`, confirme que os novos testes falham (fase vermelha), e só então implemente o código mínimo para fazê-los passar (fase verde). Nenhum item de implementação de uma etapa deve ser marcado antes que os testes correspondentes estejam escritos e falhando.
-6. **Exceções personalizadas:** toda violação de regra de negócio ou erro de aplicaçâo deve ser sinalizada com exceções próprias (namespace `VeloceBike.Api.Excecoes`), nunca com `InvalidOperationException` ou `Exception` genérica: `ExcecaoRegraDeNegocio` (dados inválidos/regra violada → HTTP 400), `ExcecaoNaoAutorizado` (perfil sem permissão → HTTP 403), `ExcecaoRegistroNaoEncontrado` (registro inexistente → HTTP 404). Elas herdam de `ExcecaoVeloceBike` e são tratadas pelo middleware centralizado `MiddlewareTratamentoErros`, que responde `{ "erro": "<mensagem>" }` — os controllers não devem usar `try/catch` para elas.
+6. **Exceções personalizadas:** toda violação de regra de negócio ou erro de aplicaçâo deve ser sinalizada com exceções próprias (namespace `VeloceBike.Api.Excecoes`), nunca com `InvalidOperationException` ou `Exception` genérica: `ExcecaoRegraDeNegocio` (dados inválidos/regra violada → HTTP 400), `ExcecaoNaoAutorizado` (perfil sem permissão → HTTP 403), `ExcecaoRegistroNaoEncontrado` (registro inexistente → HTTP 404), `ExcecaoCredenciaisInvalidas` (usuário ou senha inválidos no login → HTTP 401). Elas herdam de `ExcecaoVeloceBike` e são tratadas pelo middleware centralizado `MiddlewareTratamentoErros`, que responde `{ "erro": "<mensagem>" }` — os controllers não devem usar `try/catch` para elas.
 7. **Front-end exclusivo da Etapa 6:** o critério "o frontend HTML/JS básico pode consumir a API (rotas GET/listagem funcionam)" aplica-se exclusivamente à Etapa 6 — nenhuma etapa anterior (1 a 5) deve conter itens de front-end.
 
 ## 5. Próximos Passos Após o PLAN
