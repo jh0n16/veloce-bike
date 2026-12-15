@@ -7,6 +7,11 @@
 - **Restrição de Frontend:** NÃO utilize frameworks ou bundlers (sem React, Vue, Angular, TypeScript, Node.js, npm ou Vite). Mantenha o código limpo, modular e responsivo para desktop (balcão) e tablet (oficina).
 - **Rede Local:** Configure o servidor para aceitar conexões na rede local (`http://0.0.0.0:5000`) para acesso simultâneo do PC do balcão e do tablet via Wi-Fi.
 - **Idioma:** Toda a interface, mensagens de validação e textos exibidos ao usuário devem estar em Português (Brasil). Código (classes, métodos, variáveis) em português consistente.
+- **Padrão de entidades do EF Core:** cada model com relacionamento declara **os dois lados** — a chave estrangeira (`int XxxId`) **e** a propriedade de navegação (`Xxx? Xxx`). Isso é intencional e não gera coluna extra no banco (a navegação é só um ponteiro em memória; a coluna é a FK):
+  - Sem a FK, filtrar/ordenar exigiria carregar o objeto inteiro (`Where(p => p.OrdemServicoId == id)`) e definir relacionamentos exigiria a instância em memória; a FK obrigatória como valor também é a convenção recomendada da Microsoft (FK obrigatória + navegação `?`).
+  - Sem a navegação, não existiria `Include(...)` — as consultas precisariam de joins manuais.
+  - O EF mantém os dois em sincronia automaticamente: ao definir a navegação, ele corrige a FK no `SaveChanges`; ao definir a FK, ele corrige a navegação ao rastrear. Nunca atualize os dois na mão.
+  - Exemplo: `Pagamento` tem `OrdemServicoId` + `OrdemServico?`, `UsuarioId` + `Usuario?`. Mantenha o mesmo padrão em todas as models (ex.: `ItemOS`, `AtribuicaoMecanico`, `OrdemServico`).
 
 ## Escopo e Fidelidade
 - Siga estritamente as regras de negócio definidas em `SPEC.md`.
