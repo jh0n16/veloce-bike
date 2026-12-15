@@ -18,6 +18,8 @@ construtor.Services.AddScoped<BicicletaService>();
 construtor.Services.AddScoped<EstoqueService>();
 construtor.Services.AddScoped<FinanceiroService>();
 construtor.Services.AddScoped<OrdemServicoService>();
+construtor.Services.AddScoped<RelatorioService>();
+construtor.Services.AddScoped<AlertaService>();
 
 // Controllers (rotas definidas em arquivos individuais em Controllers/)
 // Respostas JSON: enums como texto (ex.: "EmExecucao") e ciclos de navegação ignorados

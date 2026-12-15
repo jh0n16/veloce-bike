@@ -105,14 +105,14 @@
 
 ### Etapa 5 — Relatórios e Alertas
 
-- [ ] **Testes xUnit (escrever primeiro):** faturamento período por forma de pagamento; descontos totais; contagem OS garantia; produtividade por mecânico; valor dinheiro parado; alerta bike parada >7dias
-- [ ] Executar `dotnet test` e confirmar que os novos testes **falham** (fase vermelha do TDD)
-- [ ] Implementar relatório Faturamento e Descontos (separado MaoObra vs Pecas, total por forma de pagamento, soma descontos período)
-- [ ] Implementar relatório Prejuizos e Garantias (lista custo Pecas defeituosas, contagem OS RetornoGarantia)
-- [ ] Implementar relatório Produtividade e Dinheiro Parado (OS encerradas por Mecânico, valor em orcamentos aguardando, valor em Bicicletas prontas > 7 dias)
-- [ ] Implementar alerta "Bicicleta Parada": OS em ProntaParaRetirada há mais de 7 dias
-- [ ] Implementar alerta Estoque Crítico (já criado na Etapa 1, agora integrado)
-- [ ] Compilar e executar os testes novamente até todos passarem (fase verde)
+- [x] **Testes xUnit (escrever primeiro):** faturamento período por forma de pagamento; descontos totais; contagem OS garantia; produtividade por mecânico; valor dinheiro parado; alerta bike parada >7dias
+- [x] Executar `dotnet test` e confirmar que os novos testes **falham** (fase vermelha do TDD)
+- [x] Implementar relatório Faturamento e Descontos (separado MaoObra vs Pecas, total por forma de pagamento, soma descontos período)
+- [x] Implementar relatório Prejuizos e Garantias (lista custo Pecas defeituosas, contagem OS RetornoGarantia)
+- [x] Implementar relatório Produtividade e Dinheiro Parado (OS encerradas por Mecânico, valor em orcamentos aguardando, valor em Bicicletas prontas > 7 dias)
+- [x] Implementar alerta "Bicicleta Parada": OS em ProntaParaRetirada há mais de 7 dias
+- [x] Implementar alerta Estoque Crítico (já criado na Etapa 1, agora integrado)
+- [x] Compilar e executar os testes novamente até todos passarem (fase verde)
 
 ### Etapa 6 — Front-end da Aplicação
 

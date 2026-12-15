@@ -423,12 +423,20 @@ public class OrdemServicoService
 
     /// <summary>
     /// Atribui um mecânico (perfil Mecânico) a uma OS.
+    /// Etapa 5: um mecânico por OS — a nova atribuição substitui a anterior
+    /// (também normaliza dados legados com múltiplas atribuições) e OS
+    /// encerrada ou cancelada não pode ser (re)atribuída.
     /// </summary>
     public async Task<AtribuicaoMecanico> AtribuirMecanicoAsync(int ordemServicoId, int usuarioId)
     {
-        if (!await _contexto.OrdensServico.AnyAsync(o => o.Id == ordemServicoId))
+        var ordem = await _contexto.OrdensServico
+            .FirstOrDefaultAsync(o => o.Id == ordemServicoId)
+            ?? throw new ExcecaoRegistroNaoEncontrado("Ordem de Serviço não encontrada.");
+
+        if (ordem.Status is StatusOS.Encerrada or StatusOS.Cancelada)
         {
-            throw new ExcecaoRegistroNaoEncontrado("Ordem de Serviço não encontrada.");
+            throw new ExcecaoRegraDeNegocio(
+                "Não é possível atribuir mecânico em OS encerrada ou cancelada.");
         }
 
         var usuario = await _contexto.Usuarios.FindAsync(usuarioId)
@@ -438,6 +446,16 @@ public class OrdemServicoService
         {
             throw new ExcecaoRegraDeNegocio(
                 "Apenas usuários com perfil Mecânico podem ser atribuídos a uma OS.");
+        }
+
+        // Um mecânico por OS: remove as atribuições anteriores (troca) antes
+        // de gravar a nova — persistência única no final.
+        var anteriores = await _contexto.AtribuicoesMecanico
+            .Where(a => a.OrdemServicoId == ordemServicoId)
+            .ToListAsync();
+        if (anteriores.Count > 0)
+        {
+            _contexto.AtribuicoesMecanico.RemoveRange(anteriores);
         }
 
         var atribuicao = new AtribuicaoMecanico
