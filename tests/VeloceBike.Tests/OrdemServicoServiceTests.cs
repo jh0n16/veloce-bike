@@ -17,7 +17,7 @@ public class OrdemServicoServiceTests
         var contexto = new AppDbContext(opcoes);
         contexto.Database.OpenConnection();
         contexto.Database.EnsureCreated();
-        return (contexto, new OrdemServicoService(contexto));
+        return (contexto, new OrdemServicoService(contexto, new EstoqueService(contexto)));
     }
 
     private static async Task<Cliente> NovoCliente(AppDbContext contexto, string nome = "Maria Silva")

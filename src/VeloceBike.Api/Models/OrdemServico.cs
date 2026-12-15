@@ -30,6 +30,12 @@ public class OrdemServico
     /// <summary>Valor total da OS (zerado para Retorno em Garantia).</summary>
     public decimal ValorTotal { get; set; }
 
+    /// <summary>
+    /// Desconto aplicado em percentual (0–100), sempre em Pix ou Dinheiro.
+    /// Recalcula o ValorTotal a partir da soma dos itens (Etapa 3).
+    /// </summary>
+    public decimal Desconto { get; set; }
+
     /// <summary>Usuário responsável pela abertura da OS.</summary>
     public int UsuarioId { get; set; }
 
@@ -49,4 +55,5 @@ public class OrdemServico
 
     public List<ItemOS> Itens { get; set; } = [];
     public List<AtribuicaoMecanico> Atribuicoes { get; set; } = [];
+    public List<Pagamento> Pagamentos { get; set; } = [];
 }

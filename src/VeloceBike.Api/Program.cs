@@ -15,6 +15,8 @@ construtor.Services.AddDbContext<AppDbContext>(opcoes =>
 construtor.Services.AddScoped<PecaService>();
 construtor.Services.AddScoped<ClienteService>();
 construtor.Services.AddScoped<BicicletaService>();
+construtor.Services.AddScoped<EstoqueService>();
+construtor.Services.AddScoped<FinanceiroService>();
 construtor.Services.AddScoped<OrdemServicoService>();
 
 // Controllers (rotas definidas em arquivos individuais em Controllers/)

@@ -164,6 +164,9 @@ namespace VeloceBike.Api.Data.Migracoes
                     b.Property<DateTime>("DataHoraStatus")
                         .HasColumnType("TEXT");
 
+                    b.Property<decimal>("Desconto")
+                        .HasColumnType("TEXT");
+
                     b.Property<int>("NumeroOS")
                         .HasColumnType("INTEGER");
 
@@ -212,6 +215,38 @@ namespace VeloceBike.Api.Data.Migracoes
                         .IsUnique();
 
                     b.ToTable("OrdensServico", (string)null);
+                });
+
+            modelBuilder.Entity("VeloceBike.Api.Models.Pagamento", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("INTEGER");
+
+                    b.Property<DateTime>("DataHora")
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("Forma")
+                        .IsRequired()
+                        .HasMaxLength(30)
+                        .HasColumnType("TEXT");
+
+                    b.Property<int>("OrdemServicoId")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<int>("UsuarioId")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<decimal>("ValorPago")
+                        .HasColumnType("TEXT");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("OrdemServicoId");
+
+                    b.HasIndex("UsuarioId");
+
+                    b.ToTable("Pagamentos", (string)null);
                 });
 
             modelBuilder.Entity("VeloceBike.Api.Models.Peca", b =>
@@ -361,11 +396,32 @@ namespace VeloceBike.Api.Data.Migracoes
                     b.Navigation("Usuario");
                 });
 
+            modelBuilder.Entity("VeloceBike.Api.Models.Pagamento", b =>
+                {
+                    b.HasOne("VeloceBike.Api.Models.OrdemServico", "OrdemServico")
+                        .WithMany("Pagamentos")
+                        .HasForeignKey("OrdemServicoId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.HasOne("VeloceBike.Api.Models.Usuario", "Usuario")
+                        .WithMany()
+                        .HasForeignKey("UsuarioId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.Navigation("OrdemServico");
+
+                    b.Navigation("Usuario");
+                });
+
             modelBuilder.Entity("VeloceBike.Api.Models.OrdemServico", b =>
                 {
                     b.Navigation("Atribuicoes");
 
                     b.Navigation("Itens");
+
+                    b.Navigation("Pagamentos");
                 });
 #pragma warning restore 612, 618
         }

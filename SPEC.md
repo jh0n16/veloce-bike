@@ -42,8 +42,9 @@ Sistema web para gerenciar o fluxo completo de serviços e estoque de uma loja e
    * Se o mecânico encontrar um defeito não previsto durante o serviço, ele deve **pausar a OS** (`Pausada (Imprevisto)`), registrar as peças/mão de obra extras e notificar o balcão.
    * O atendente envia o novo orçamento ao cliente. Se aprovado, o serviço continua com o novo valor. Se recusado, executa-se apenas o combinado inicialmente — **exceto** se o problema comprometer a segurança da bicicleta, caso em que a OS é cancelada e a bike devolvida sem mexer.
 3. **Descontos:**
-   * O atendente pode aplicar até **10% de desconto** apenas para pagamentos em `Pix` ou `Dinheiro`.
-   * Descontos maiores que 10% ou em outras formas de pagamento exigem autenticação/aprovação do perfil **Dono**.
+   * Descontos só são válidos para pagamentos em **`Pix` ou `Dinheiro`**. Em `Cartão de Débito` ou `Cartão de Crédito` **nenhum desconto é permitido** (nem mesmo pelo Dono).
+   * O atendente pode aplicar até **10% de desconto** (apenas Pix ou Dinheiro).
+   * Descontos **acima de 10%** exigem aprovação do perfil **Dono** (também apenas Pix ou Dinheiro).
 
 ---
 

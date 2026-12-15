@@ -10,10 +10,12 @@ namespace VeloceBike.Api.Controllers;
 public class OrdensServicoController : ControllerBase
 {
     private readonly OrdemServicoService _servico;
+    private readonly FinanceiroService _financeiro;
 
-    public OrdensServicoController(OrdemServicoService servico)
+    public OrdensServicoController(OrdemServicoService servico, FinanceiroService financeiro)
     {
         _servico = servico;
+        _financeiro = financeiro;
     }
 
     [HttpGet]
@@ -27,6 +29,46 @@ public class OrdensServicoController : ControllerBase
     {
         var ordem = await _servico.ObterPorIdAsync(id);
         return ordem is null ? NotFound() : Ok(ordem);
+    }
+
+    [HttpGet("fila")]
+    public async Task<IActionResult> ObterFila()
+    {
+        return Ok(await _servico.ObterFilaAsync());
+    }
+
+    [HttpPut("{id:int}/desconto")]
+    public async Task<IActionResult> AplicarDesconto(int id, DescontoRequest request)
+    {
+        if (!Enum.TryParse<Perfil>(request.UsuarioPerfil, ignoreCase: true, out var perfil) ||
+            !Enum.IsDefined(perfil))
+        {
+            throw new ExcecaoRegraDeNegocio("Perfil de usuário inválido.");
+        }
+
+        if (!Enum.TryParse<FormaPagamento>(request.FormaPagamento, ignoreCase: true, out var forma) ||
+            !Enum.IsDefined(forma))
+        {
+            throw new ExcecaoRegraDeNegocio(
+                "Forma de pagamento inválida (Pix, Dinheiro, CartaoDebito ou CartaoCredito).");
+        }
+
+        var atualizada = await _financeiro.AplicarDescontoAsync(id, request.Percentual, forma, perfil);
+        return Ok(atualizada);
+    }
+
+    [HttpPost("{id:int}/pagamentos")]
+    public async Task<IActionResult> RegistrarPagamento(int id, PagamentoRequest request)
+    {
+        if (!Enum.TryParse<FormaPagamento>(request.FormaPagamento, ignoreCase: true, out var forma) ||
+            !Enum.IsDefined(forma))
+        {
+            throw new ExcecaoRegraDeNegocio(
+                "Forma de pagamento inválida (Pix, Dinheiro, CartaoDebito ou CartaoCredito).");
+        }
+
+        var pagamento = await _financeiro.RegistrarPagamentoAsync(id, forma, request.ValorPago, request.UsuarioId);
+        return CreatedAtAction(nameof(ObterPorId), new { id }, pagamento);
     }
 
     [HttpPost]
@@ -147,3 +189,10 @@ public record ItemOSRequest(
 public record StatusRequest(string NovoStatus);
 
 public record AtribuicaoRequest(int UsuarioId);
+
+// Requisição da trava de desconto (Etapa 3): perfil e forma no corpo,
+// no mesmo padrão do PecasController (sem login/token na V1)
+public record DescontoRequest(decimal Percentual, string FormaPagamento, string UsuarioPerfil);
+
+// Requisição de registro de pagamento (Etapa 3)
+public record PagamentoRequest(string FormaPagamento, decimal ValorPago, int UsuarioId);

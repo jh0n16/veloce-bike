@@ -57,7 +57,7 @@
 - **Peca ↔ ItemOS (reserva)**: Pecas reservadas em itens de OS do tipo ServicoDireto ou Orcamento Aprovado
 - **OrdemServico ↔ Pagamento**: uma OS tem um ou mais Pagamentos
 
-## 3. Plano de Implementação (5 Etapas Testáveis)
+## 3. Plano de Implementação (6 Etapas Testáveis)
 
 ### Etapa 1 — Cadastro e Estoque (Fundação)
 
@@ -83,13 +83,14 @@
 
 ### Etapa 3 — Fila de Prioridade e Descontos
 
-- [ ] **Testes xUnit (escrever primeiro):** disputa pela ultima unidade em estoque (prioridade Serviço Direto → primeiro orçamento aprovado); trava de desconto 10% no Pix; desconto acima de 10% bloqueado sem autenticação do Dono; ordenação da fila por previsão de entrega
-- [ ] Executar `dotnet test` e confirmar que os novos testes **falham** (fase vermelha do TDD)
-- [ ] Implementar regra de fila: Prioridade 1 = Serviço Direto (mesmo dia); Prioridade 2 = Orcamentos Aprovados por previsão de entrega próxima
-- [ ] Implementar trava de desconto: Atendente pode desconto até 10% apenas Pix/Dinheiro; acima de 10% ou outras formas exige Dono
-- [ ] Implementar cálculo de valor total da OS com desconto
-- [ ] Implementar formas de pagamento no financeiro da OS
-- [ ] Compilar e executar os testes novamente até todos passarem (fase verde)
+- [x] **Testes xUnit (escrever primeiro):** disputa pela ultima unidade em estoque (prioridade Serviço Direto → primeiro orçamento aprovado); trava de desconto: desconto só em Pix/Dinheiro para todos os perfis, Atendente ≤10%, acima de 10% exige Dono, qualquer desconto em Cartão → regra violada; ordenação da fila (só EmExecucao; SD com previsão ≤ hoje primeiro por hora de entrada; orçamentos aprovados por previsão; Garantia no fim)
+- [x] Executar `dotnet test` e confirmar que os novos testes **falham** (fase vermelha do TDD)
+- [x] Implementar regra de fila: só OS EmExecucao entram; Prioridade 1 = Serviço Direto com previsão hoje ou atrasada (por hora de entrada, SD futura não aparece); Prioridade 2 = Orcamentos Aprovados por previsão de entrega próxima; Retorno em Garantia no fim da fila (por previsão)
+- [x] Implementar trava de desconto: desconto permitido somente em Pix/Dinheiro para todos os perfis; Atendente até 10%; acima de 10% exige Dono; Cartão (Débito/Crédito) sempre bloqueia desconto; percentual 0–100 editável até Encerrada/Cancelada
+- [x] Implementar cálculo de valor total da OS com desconto
+- [x] Implementar reserva de peças na criação de Serviço Direto e na aprovação de orçamento (sem preempção: quem reservou fica com a peça)
+- [x] Implementar formas de pagamento no financeiro da OS (entidade Pagamento; só registrar — encerrar OS e baixa de estoque ficam na Etapa 4)
+- [x] Compilar e executar os testes novamente até todos passarem (fase verde)
 
 ### Etapa 4 — Fechamento, Sinal e Estoque
 
@@ -113,15 +114,30 @@
 - [ ] Implementar alerta Estoque Crítico (já criado na Etapa 1, agora integrado)
 - [ ] Compilar e executar os testes novamente até todos passarem (fase verde)
 
+### Etapa 6 — Front-end da Aplicação
+
+> Esta é a **única** etapa do plano com menções a front-end. As demais etapas tratam exclusivamente de backend (regras de negócio, API e testes xUnit).
+
+- [ ] Criar estrutura base em `wwwroot` (index, CSS responsivo balcão/tablet, JS ES6+ modular com `fetch`)
+- [ ] Tela inicial com alertas: "Itens para Comprar" e "Bicicleta Parada" (>7 dias)
+- [ ] Cadastros: Peças (entrada de mercadoria, preços), Clientes, Bicicletas
+- [ ] Abertura e gestão de OS (3 tipos, itens, fluxo de status)
+- [ ] Fila de prioridade dos mecânicos (interface simplificada/tablet)
+- [ ] Financeiro: desconto, sinal 50%, formas de pagamento, checklist de retirada
+- [ ] Botões WhatsApp (`wa.me`) para aprovação de orçamento e "pronta para retirada"
+- [ ] Relatórios (3 blocos do SPEC) e painel do Dono
+- [ ] Consumo de todas as rotas da API — o frontend HTML/JS básico pode consumir a API (rotas GET/listagem funcionam)
+- [ ] Validação manual no navegador (desktop + tablet) — sem testes xUnit nesta etapa (a abordagem TDD vale para as etapas de backend 1 a 5)
+
 ## 4. Critérios de Conclusão de Cada Etapa
 
 1. Todos os testes xUnit da etapa passam
 2. `dotnet build` compilou sem erros ou warnings
 3. API responde nas rotas esperadas (pode testar com curl ou navegador)
 4. Nenhuma regra de negócio do SPEC.md foi violada na implementação
-5. O frontend HTML/JS básico pode consumir a API (rotas GET/listagem funcionam)
-6. **Abordagem TDD:** os testes xUnit são escritos **primeiro**, antes de qualquer código de implementação. No primeiro momento o desenvolvimento é feito **com base na falha dos testes**: execute `dotnet test`, confirme que os novos testes falham (fase vermelha), e só então implemente o código mínimo para fazê-los passar (fase verde). Nenhum item de implementação de uma etapa deve ser marcado antes que os testes correspondentes estejam escritos e falhando.
-7. **Exceções personalizadas:** toda violação de regra de negócio ou erro de aplicaçâo deve ser sinalizada com exceções próprias (namespace `VeloceBike.Api.Excecoes`), nunca com `InvalidOperationException` ou `Exception` genérica: `ExcecaoRegraDeNegocio` (dados inválidos/regra violada → HTTP 400), `ExcecaoNaoAutorizado` (perfil sem permissão → HTTP 403), `ExcecaoRegistroNaoEncontrado` (registro inexistente → HTTP 404). Elas herdam de `ExcecaoVeloceBike` e são tratadas pelo middleware centralizado `MiddlewareTratamentoErros`, que responde `{ "erro": "<mensagem>" }` — os controllers não devem usar `try/catch` para elas.
+5. **Abordagem TDD:** os testes xUnit são escritos **primeiro**, antes de qualquer código de implementação. No primeiro momento o desenvolvimento é feito **com base na falha dos testes**: execute `dotnet test`, confirme que os novos testes falham (fase vermelha), e só então implemente o código mínimo para fazê-los passar (fase verde). Nenhum item de implementação de uma etapa deve ser marcado antes que os testes correspondentes estejam escritos e falhando.
+6. **Exceções personalizadas:** toda violação de regra de negócio ou erro de aplicaçâo deve ser sinalizada com exceções próprias (namespace `VeloceBike.Api.Excecoes`), nunca com `InvalidOperationException` ou `Exception` genérica: `ExcecaoRegraDeNegocio` (dados inválidos/regra violada → HTTP 400), `ExcecaoNaoAutorizado` (perfil sem permissão → HTTP 403), `ExcecaoRegistroNaoEncontrado` (registro inexistente → HTTP 404). Elas herdam de `ExcecaoVeloceBike` e são tratadas pelo middleware centralizado `MiddlewareTratamentoErros`, que responde `{ "erro": "<mensagem>" }` — os controllers não devem usar `try/catch` para elas.
+7. **Front-end exclusivo da Etapa 6:** o critério "o frontend HTML/JS básico pode consumir a API (rotas GET/listagem funcionam)" aplica-se exclusivamente à Etapa 6 — nenhuma etapa anterior (1 a 5) deve conter itens de front-end.
 
 ## 5. Próximos Passos Após o PLAN
 

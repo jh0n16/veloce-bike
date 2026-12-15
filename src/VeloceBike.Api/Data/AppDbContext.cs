@@ -16,6 +16,7 @@ public class AppDbContext : DbContext
     public DbSet<OrdemServico> OrdensServico => Set<OrdemServico>();
     public DbSet<ItemOS> ItensOS => Set<ItemOS>();
     public DbSet<AtribuicaoMecanico> AtribuicoesMecanico => Set<AtribuicaoMecanico>();
+    public DbSet<Pagamento> Pagamentos => Set<Pagamento>();
 
     protected override void OnModelCreating(ModelBuilder modelo)
     {
@@ -71,6 +72,7 @@ public class AppDbContext : DbContext
             entidade.Property(o => o.RelatoCliente).HasMaxLength(2000);
             entidade.Property(o => o.Acessorios).HasMaxLength(1000);
             entidade.Property(o => o.ValorTotal).HasColumnType("TEXT");
+            entidade.Property(o => o.Desconto).HasColumnType("TEXT");
             entidade.HasIndex(o => new { o.Ano, o.NumeroOS }).IsUnique();
 
             entidade.HasOne(o => o.Cliente)
@@ -102,6 +104,11 @@ public class AppDbContext : DbContext
                 .WithOne(a => a.OrdemServico)
                 .HasForeignKey(a => a.OrdemServicoId)
                 .OnDelete(DeleteBehavior.Cascade);
+
+            entidade.HasMany(o => o.Pagamentos)
+                .WithOne(p => p.OrdemServico)
+                .HasForeignKey(p => p.OrdemServicoId)
+                .OnDelete(DeleteBehavior.Cascade);
         });
 
         modelo.Entity<ItemOS>(entidade =>
@@ -131,6 +138,19 @@ public class AppDbContext : DbContext
             entidade.HasOne(a => a.Usuario)
                 .WithMany()
                 .HasForeignKey(a => a.UsuarioId)
+                .OnDelete(DeleteBehavior.Restrict);
+        });
+
+        modelo.Entity<Pagamento>(entidade =>
+        {
+            entidade.ToTable("Pagamentos");
+            entidade.HasKey(p => p.Id);
+            entidade.Property(p => p.Forma).HasConversion<string>().HasMaxLength(30);
+            entidade.Property(p => p.ValorPago).HasColumnType("TEXT");
+
+            entidade.HasOne(p => p.Usuario)
+                .WithMany()
+                .HasForeignKey(p => p.UsuarioId)
                 .OnDelete(DeleteBehavior.Restrict);
         });
     }

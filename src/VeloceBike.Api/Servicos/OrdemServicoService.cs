@@ -13,10 +13,12 @@ namespace VeloceBike.Api.Servicos;
 public class OrdemServicoService
 {
     private readonly AppDbContext _contexto;
+    private readonly EstoqueService _estoque;
 
-    public OrdemServicoService(AppDbContext contexto)
+    public OrdemServicoService(AppDbContext contexto, EstoqueService estoque)
     {
         _contexto = contexto;
+        _estoque = estoque;
     }
 
     /// <summary>
@@ -115,9 +117,52 @@ public class OrdemServicoService
             }
         }
 
+        // Reserva de peças do Serviço Direto na abertura (Etapa 3):
+        // sem preempção — se o saldo não bastar, a criação falha.
+        if (ordem.Tipo == TipoOS.ServicoDireto)
+        {
+            foreach (var item in listaItens.Where(i => i.PecaId.HasValue))
+            {
+                await _estoque.ReservarAsync(item.PecaId!.Value, item.Quantidade);
+            }
+        }
+
         _contexto.OrdensServico.Add(ordem);
         await _contexto.SaveChangesAsync();
         return ordem;
+    }
+
+    /// <summary>
+    /// Fila de prioridade dos mecânicos (Etapa 3):
+    /// 1) Serviço Direto com previsão hoje ou atrasada, por hora de entrada
+    ///    (SD com previsão futura não aparece até o dia);
+    /// 2) Orçamentos aprovados, por previsão de entrega mais próxima;
+    /// 3) Retorno em Garantia no fim, também por previsão.
+    /// Somente OS em Execução entram na fila.
+    /// </summary>
+    public async Task<List<OrdemServico>> ObterFilaAsync()
+    {
+        var hoje = DateOnly.FromDateTime(DateTime.Today);
+
+        var emExecucao = await _contexto.OrdensServico
+            .AsNoTracking()
+            .Include(o => o.Itens)
+            .Include(o => o.Cliente)
+            .Include(o => o.Bicicleta)
+            .Where(o => o.Status == StatusOS.EmExecucao)
+            .ToListAsync();
+
+        return emExecucao
+            .Where(o => o.Tipo != TipoOS.ServicoDireto ||
+                        (o.PrevisaoEntrega.HasValue && o.PrevisaoEntrega.Value <= hoje))
+            .OrderBy(o => o.Tipo == TipoOS.ServicoDireto ? 0
+                        : o.Tipo == TipoOS.ParaOrcamento ? 1
+                        : 2)
+            .ThenBy(o => o.Tipo == TipoOS.ServicoDireto
+                ? o.DataHoraEntrada.Ticks
+                : (o.PrevisaoEntrega ?? DateOnly.MaxValue).DayNumber)
+            .ThenBy(o => o.NumeroOS)
+            .ToList();
     }
 
     /// <summary>
@@ -126,6 +171,7 @@ public class OrdemServicoService
     public async Task<OrdemServico> AlterarStatusAsync(int ordemServicoId, StatusOS novoStatus)
     {
         var ordem = await _contexto.OrdensServico
+            .Include(o => o.Itens)
             .FirstOrDefaultAsync(o => o.Id == ordemServicoId)
             ?? throw new ExcecaoRegistroNaoEncontrado("Ordem de Serviço não encontrada.");
 
@@ -148,6 +194,17 @@ public class OrdemServicoService
             {
                 throw new ExcecaoRegraDeNegocio(
                     "OS Para Orçamento precisa ser aprovada pelo cliente antes de iniciar a execução.");
+            }
+        }
+
+        // Aprovação do orçamento: reserva as peças dos itens (Etapa 3).
+        // Sem preempção — se o saldo não bastar, a aprovação é bloqueada e
+        // o status permanece o mesmo (persistência acontece só no final).
+        if (ordem.Status == StatusOS.AguardandoAprovacao && novoStatus == StatusOS.EmExecucao)
+        {
+            foreach (var item in ordem.Itens.Where(i => i.PecaId.HasValue))
+            {
+                await _estoque.ReservarAsync(item.PecaId!.Value, item.Quantidade);
             }
         }
 
@@ -189,7 +246,10 @@ public class OrdemServicoService
 
         item.OrdemServicoId = ordem.Id;
         ordem.Itens.Add(item);
-        ordem.ValorTotal = CalcularValorTotal(ordem.Tipo, ordem.Itens);
+        // Recalcula a partir dos itens, mantendo o desconto já aplicado (Etapa 3)
+        var baseValor = CalcularValorTotal(ordem.Tipo, ordem.Itens);
+        ordem.ValorTotal = Math.Round(
+            baseValor * (1 - ordem.Desconto / 100), 2, MidpointRounding.AwayFromZero);
 
         await _contexto.SaveChangesAsync();
         return item;
