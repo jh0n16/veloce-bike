@@ -1,0 +1,289 @@
+/* ============================================================
+   Estilos da Oficina Veloce Bike — Etapa 6
+   Responsivo: balcão (desktop) e tablet da oficina (botões grandes)
+   ============================================================ */
+
+:root {
+    --fundo: #1a1a2e;
+    --painel: #16213e;
+    --painel-2: #0f3460;
+    --destaque: #e94560;
+    --destaque-escuro: #c73650;
+    --texto: #eeeeee;
+    --texto-suave: #a8a8b3;
+    --ok: #2ecc71;
+    --aviso: #f1c40f;
+    --erro: #e74c3c;
+    --borda: #2a2a45;
+    --raio: 10px;
+}
+
+* { box-sizing: border-box; }
+
+/* O atributo hidden precisa vencer qualquer display das classes
+   (sem esta regra, .tela-login{display:flex} ignoraria o hidden) */
+[hidden] { display: none !important; }
+
+body {
+    margin: 0;
+    font-family: Arial, Helvetica, sans-serif;
+    background: var(--fundo);
+    color: var(--texto);
+    min-height: 100vh;
+}
+
+h1, h2, h3 { margin: 0 0 .6em; }
+h2 { color: var(--destaque); font-size: 1.3rem; }
+h3 { color: var(--painel-2); font-size: 1.05rem; }
+
+a { color: var(--destaque); }
+
+/* ---------- Botões (grandes no tablet) ---------- */
+.btn {
+    border: 1px solid var(--borda);
+    border-radius: var(--raio);
+    background: var(--painel-2);
+    color: var(--texto);
+    padding: .55rem 1rem;
+    font-size: .95rem;
+    cursor: pointer;
+    min-height: 42px;
+    transition: filter .15s;
+}
+.btn:hover { filter: brightness(1.2); }
+.btn:disabled { opacity: .45; cursor: not-allowed; }
+
+.btn-primario { background: var(--destaque); border-color: var(--destaque); font-weight: bold; }
+.btn-primario:hover { background: var(--destaque-escuro); }
+.btn-suave { background: transparent; }
+.btn-perigo { background: var(--erro); border-color: var(--erro); }
+.btn-zap { background: #25d366; border-color: #25d366; color: #06321a; font-weight: bold; }
+.btn-grande { min-height: 52px; font-size: 1.1rem; width: 100%; }
+.btn-mini { padding: .3rem .6rem; min-height: 34px; font-size: .85rem; }
+
+/* ---------- Campos ---------- */
+.campo { display: block; margin-bottom: .9rem; }
+.campo span { display: block; font-size: .85rem; color: var(--texto-suave); margin-bottom: .3rem; }
+
+input, select, textarea {
+    width: 100%;
+    padding: .6rem .7rem;
+    border: 1px solid var(--borda);
+    border-radius: var(--raio);
+    background: #10102a;
+    color: var(--texto);
+    font-size: 1rem;
+    min-height: 44px;
+}
+textarea { min-height: 90px; resize: vertical; }
+input:focus, select:focus, textarea:focus { outline: 2px solid var(--destaque); }
+
+/* ---------- Tela de login ---------- */
+.tela-login {
+    min-height: 100vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 1rem;
+}
+.cartao-login {
+    background: var(--painel);
+    padding: 2.2rem;
+    border-radius: 14px;
+    width: 100%;
+    max-width: 420px;
+    box-shadow: 0 8px 30px rgba(0, 0, 0, .45);
+}
+.marca-login { color: var(--destaque); text-align: center; margin-bottom: .2rem; }
+.subtitulo-login { text-align: center; color: var(--texto-suave); margin-top: 0; }
+.dica-login { font-size: .78rem; color: var(--texto-suave); text-align: center; margin-top: 1rem; }
+
+/* ---------- Cabeçalho ---------- */
+.cabecalho {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+    flex-wrap: wrap;
+    background: var(--painel);
+    border-bottom: 2px solid var(--destaque);
+    padding: .6rem 1rem;
+    position: sticky;
+    top: 0;
+    z-index: 10;
+}
+.marca { font-size: 1.15rem; font-weight: bold; color: var(--destaque); }
+
+.menu { display: flex; gap: .4rem; flex-wrap: wrap; flex: 1; }
+.menu button {
+    background: transparent;
+    border: none;
+    color: var(--texto-suave);
+    padding: .55rem .8rem;
+    font-size: .95rem;
+    border-radius: var(--raio);
+    cursor: pointer;
+    min-height: 42px;
+}
+.menu button:hover { background: var(--painel-2); color: var(--texto); }
+.menu button.ativo { background: var(--destaque); color: #fff; font-weight: bold; }
+
+.usuario-area { display: flex; align-items: center; gap: .5rem; flex-wrap: wrap; }
+.usuario-info { font-size: .9rem; color: var(--texto-suave); }
+.usuario-info b { color: var(--texto); }
+
+/* ---------- Conteúdo ---------- */
+.conteudo { padding: 1.1rem; max-width: 1200px; margin: 0 auto; outline: none; }
+
+.grade { display: grid; gap: 1rem; }
+.grade-2 { grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); }
+
+.painel {
+    background: var(--painel);
+    border: 1px solid var(--borda);
+    border-radius: var(--raio);
+    padding: 1rem;
+}
+.painel h2 { margin-top: 0; }
+
+.cabecalho-painel {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: .6rem;
+    flex-wrap: wrap;
+    margin-bottom: .6rem;
+}
+
+/* ---------- Tabelas ---------- */
+.tabela { width: 100%; border-collapse: collapse; font-size: .92rem; }
+.tabela th, .tabela td { padding: .55rem .5rem; border-bottom: 1px solid var(--borda); text-align: left; }
+.tabela th { color: var(--texto-suave); font-size: .8rem; text-transform: uppercase; }
+.tabela tr:hover td { background: rgba(255, 255, 255, .03); }
+.tabela .num { text-align: right; white-space: nowrap; }
+
+/* ---------- Selos de status/tipo ---------- */
+.selo {
+    display: inline-block;
+    padding: .2rem .55rem;
+    border-radius: 999px;
+    font-size: .78rem;
+    font-weight: bold;
+    background: var(--painel-2);
+    color: var(--texto);
+    white-space: nowrap;
+}
+.selo-verde { background: #1e8449; }
+.selo-amarelo { background: #b7950b; }
+.selo-vermelho { background: var(--erro); }
+.selo-azul { background: #2471a3; }
+.selo-cinza { background: #566573; }
+.selo-rosa { background: var(--destaque); }
+
+/* ---------- Alertas da tela inicial ---------- */
+.alerta-vermelho { border-left: 5px solid var(--erro); }
+.alerta-laranja { border-left: 5px solid var(--aviso); }
+
+.linha-alerta {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: .6rem;
+    padding: .55rem 0;
+    border-bottom: 1px dashed var(--borda);
+    flex-wrap: wrap;
+}
+.linha-alerta:last-child { border-bottom: none; }
+
+/* ---------- Cards de OS / fila ---------- */
+.cartao-os {
+    background: var(--painel);
+    border: 1px solid var(--borda);
+    border-left: 5px solid var(--painel-2);
+    border-radius: var(--raio);
+    padding: .9rem 1rem;
+    margin-bottom: .8rem;
+}
+.cartao-os.priority-1 { border-left-color: var(--destaque); }
+.cartao-os.priority-2 { border-left-color: var(--aviso); }
+.cartao-os .titulo-os { display: flex; gap: .6rem; align-items: center; flex-wrap: wrap; }
+.cartao-os .dados-os { color: var(--texto-suave); font-size: .9rem; margin: .35rem 0; }
+.cartao-os .acoes-os { display: flex; gap: .5rem; flex-wrap: wrap; margin-top: .5rem; }
+
+/* ---------- Formulários em linha ---------- */
+.form-linha { display: flex; gap: .7rem; flex-wrap: wrap; align-items: flex-end; }
+.form-linha .campo { flex: 1; min-width: 150px; margin-bottom: 0; }
+
+/* ---------- Mensagens ---------- */
+.mensagem { padding: .6rem .8rem; border-radius: var(--raio); font-size: .92rem; margin: .5rem 0; }
+.mensagem.erro { background: rgba(231, 76, 60, .18); border: 1px solid var(--erro); color: #f5b7b1; }
+.mensagem.ok { background: rgba(46, 204, 113, .15); border: 1px solid var(--ok); color: #a9dfbf; }
+.vazio { color: var(--texto-suave); font-style: italic; padding: .8rem 0; }
+
+/* ---------- Avisos flutuantes ---------- */
+.avisos {
+    position: fixed;
+    bottom: 1rem;
+    right: 1rem;
+    display: flex;
+    flex-direction: column;
+    gap: .5rem;
+    z-index: 100;
+    max-width: 340px;
+}
+.aviso {
+    padding: .75rem 1rem;
+    border-radius: var(--raio);
+    box-shadow: 0 4px 14px rgba(0, 0, 0, .4);
+    font-size: .92rem;
+    animation: surgir .2s ease-out;
+}
+.aviso.ok { background: #1e8449; }
+.aviso.erro { background: var(--erro); }
+
+@keyframes surgir {
+    from { opacity: 0; transform: translateY(8px); }
+    to { opacity: 1; transform: translateY(0); }
+}
+
+/* ---------- Modal ---------- */
+.modal {
+    border: none;
+    border-radius: 14px;
+    background: var(--painel);
+    color: var(--texto);
+    padding: 0;
+    width: min(440px, 92vw);
+    box-shadow: 0 10px 40px rgba(0, 0, 0, .6);
+}
+.modal::backdrop { background: rgba(0, 0, 0, .65); }
+.modal-conteudo { padding: 1.4rem; }
+.modal-acoes { display: flex; justify-content: flex-end; gap: .6rem; margin-top: 1rem; }
+.modal-largo { width: min(760px, 94vw); }
+
+/* ---------- Detalhe da OS ---------- */
+.dados-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+    gap: .5rem 1.2rem;
+    font-size: .93rem;
+    margin-bottom: .8rem;
+}
+.dados-grid div span { color: var(--texto-suave); display: block; font-size: .78rem; }
+
+.checklist { list-style: none; padding: 0; margin: .4rem 0; }
+.checklist li { padding: .4rem 0; border-bottom: 1px dashed var(--borda); }
+
+/* ---------- Tablet (oficina) ---------- */
+@media (max-width: 900px) {
+    .btn { min-height: 50px; font-size: 1rem; padding: .7rem 1.2rem; }
+    .btn-mini { min-height: 42px; font-size: .95rem; }
+    .menu button { min-height: 50px; font-size: 1rem; }
+    .conteudo { padding: .8rem; }
+    .tabela { font-size: .88rem; }
+    .cabecalho { padding: .5rem .6rem; }
+}
+
+@media (max-width: 560px) {
+    .form-linha { flex-direction: column; align-items: stretch; }
+    .dados-grid { grid-template-columns: 1fr; }
+}

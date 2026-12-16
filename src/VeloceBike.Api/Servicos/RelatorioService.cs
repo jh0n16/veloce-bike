@@ -37,6 +37,7 @@ public class RelatorioService
 
         var encerradas = await _contexto.OrdensServico
             .AsNoTracking()
+            .AsSplitQuery()
             .Include(o => o.Itens)
             .Include(o => o.Pagamentos)
             .Where(o => o.Status == StatusOS.Encerrada &&

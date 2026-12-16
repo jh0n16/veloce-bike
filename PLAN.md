@@ -118,26 +118,26 @@
 
 > Esta é a **única** etapa do plano com menções a front-end. As demais etapas tratam exclusivamente de backend (regras de negócio, API e testes xUnit). O **sistema de login** é a única parte desta etapa desenvolvida em backend, seguindo TDD.
 
-- [ ] **Testes xUnit (escrever primeiro):** autenticação com credenciais válidas (senha SHA-256 do seed); senha errada, usuário inexistente ou inativo → exceção; troca de senha só aceita a última senha utilizada; senha atual errada → exceção; nova senha com menos de 4 caracteres ou igual à atual → exceção
-- [ ] Executar `dotnet test` e confirmar que os novos testes **falham** (fase vermelha do TDD)
-- [ ] Implementar `AutenticacaoService`: valida nome + senha (hash SHA-256) contra a tabela `Usuario`, bloqueia inativos e implementa `TrocarSenhaAsync` (confere a senha atual, aplica as regras da nova senha e grava o novo hash)
-- [ ] Implementar exceções do login: `ExcecaoCredenciaisInvalidas` (herda de `ExcecaoVeloceBike` → HTTP 401 no `MiddlewareTratamentoErros`) para falha de autenticação; senha atual errada na troca → `ExcecaoNaoAutorizado` (403 — assim o front exibe o erro sem deslogar o usuário); nova senha inválida → `ExcecaoRegraDeNegocio` (400)
-- [ ] Implementar cookie de sessão (ASP.NET Core Cookie Authentication, sem provedor externo) com endpoints `POST /api/autenticacao/login`, `POST /api/autenticacao/logout`, `GET /api/autenticacao/usuario-atual` e `PUT /api/autenticacao/senha` (corpo `{ senhaAtual, novaSenha }`); sessão permanece válida após a troca de senha
-- [ ] Proteger todas as rotas da API (política global `[Authorize]`, `[AllowAnonymous]` no login e na saúde; 401/403 em JSON, sem redirecionamento) e derivar `UsuarioId`/`Perfil` da sessão no servidor — remover `UsuarioPerfil`/`UsuarioId` do corpo das requisições (os services continuam recebendo os valores por parâmetro)
-- [ ] Tela de login (nome + senha rápida, mensagens de erro em PT-BR), bloqueio da interface até autenticar, cabeçalho com usuário logado + perfil e botão "Sair"
-- [ ] Modal "Alterar senha" (senha atual, nova e confirmação; mínimo 4 caracteres e diferente da atual; erros do servidor em PT-BR)
-- [ ] Ocultar/exibir botões por perfil no front-end (apenas visual — quem valida as regras é o servidor)
-- [ ] Compilar e executar os testes novamente até todos passarem (fase verde)
-- [ ] Validação manual com curl/navegador do fluxo de acesso: login OK, 401 sem cookie, 403 sem perfil ou com senha atual errada, troca de senha e logout encerrando a sessão
-- [ ] Criar estrutura base em `wwwroot` (index, CSS responsivo balcão/tablet, JS ES6+ modular com `fetch`)
-- [ ] Tela inicial com alertas: "Itens para Comprar" e "Bicicleta Parada" (>7 dias)
-- [ ] Cadastros: Peças (entrada de mercadoria, preços), Clientes, Bicicletas
-- [ ] Abertura e gestão de OS (3 tipos, itens, fluxo de status)
-- [ ] Fila de prioridade dos mecânicos (interface simplificada/tablet)
-- [ ] Financeiro: desconto, sinal 50%, formas de pagamento, checklist de retirada
-- [ ] Botões WhatsApp (`wa.me`) para aprovação de orçamento e "pronta para retirada"
-- [ ] Relatórios (3 blocos do SPEC) e painel do Dono
-- [ ] Consumo de todas as rotas da API — o frontend HTML/JS básico pode consumir a API (rotas GET/listagem funcionam)
+- [x] **Testes xUnit (escrever primeiro):** autenticação com credenciais válidas (senha SHA-256 do seed); senha errada, usuário inexistente ou inativo → exceção; troca de senha só aceita a última senha utilizada; senha atual errada → exceção; nova senha com menos de 4 caracteres ou igual à atual → exceção
+- [x] Executar `dotnet test` e confirmar que os novos testes **falham** (fase vermelha do TDD)
+- [x] Implementar `AutenticacaoService`: valida nome + senha (hash SHA-256) contra a tabela `Usuario`, bloqueia inativos e implementa `TrocarSenhaAsync` (confere a senha atual, aplica as regras da nova senha e grava o novo hash)
+- [x] Implementar exceções do login: `ExcecaoCredenciaisInvalidas` (herda de `ExcecaoVeloceBike` → HTTP 401 no `MiddlewareTratamentoErros`) para falha de autenticação; senha atual errada na troca → `ExcecaoNaoAutorizado` (403 — assim o front exibe o erro sem deslogar o usuário); nova senha inválida → `ExcecaoRegraDeNegocio` (400)
+- [x] Implementar cookie de sessão (ASP.NET Core Cookie Authentication, sem provedor externo) com endpoints `POST /api/autenticacao/login`, `POST /api/autenticacao/logout`, `GET /api/autenticacao/usuario-atual` e `PUT /api/autenticacao/senha` (corpo `{ senhaAtual, novaSenha }`); sessão permanece válida após a troca de senha
+- [x] Proteger todas as rotas da API (política global `[Authorize]`, `[AllowAnonymous]` no login e na saúde; 401/403 em JSON, sem redirecionamento) e derivar `UsuarioId`/`Perfil` da sessão no servidor — remover `UsuarioPerfil`/`UsuarioId` do corpo das requisições (os services continuam recebendo os valores por parâmetro)
+- [x] Tela de login (nome + senha rápida, mensagens de erro em PT-BR), bloqueio da interface até autenticar, cabeçalho com usuário logado + perfil e botão "Sair"
+- [x] Modal "Alterar senha" (senha atual, nova e confirmação; mínimo 4 caracteres e diferente da atual; erros do servidor em PT-BR)
+- [x] Ocultar/exibir botões por perfil no front-end (apenas visual — quem valida as regras é o servidor)
+- [x] Compilar e executar os testes novamente até todos passarem (fase verde)
+- [x] Validação manual com curl/navegador do fluxo de acesso: login OK, 401 sem cookie, 403 sem perfil ou com senha atual errada, troca de senha e logout encerrando a sessão
+- [x] Criar estrutura base em `wwwroot` (index, CSS responsivo balcão/tablet, JS ES6+ modular com `fetch`)
+- [x] Tela inicial com alertas: "Itens para Comprar" e "Bicicleta Parada" (>7 dias)
+- [x] Cadastros: Peças (entrada de mercadoria, preços), Clientes, Bicicletas
+- [x] Abertura e gestão de OS (3 tipos, itens, fluxo de status)
+- [x] Fila de prioridade dos mecânicos (interface simplificada/tablet)
+- [x] Financeiro: desconto, sinal 50%, formas de pagamento, checklist de retirada
+- [x] Botões WhatsApp (`wa.me`) para aprovação de orçamento e "pronta para retirada"
+- [x] Relatórios (3 blocos do SPEC) e painel do Dono
+- [x] Consumo de todas as rotas da API — o frontend HTML/JS básico pode consumir a API (rotas GET/listagem funcionam)
 - [ ] Validação manual no navegador (desktop + tablet) — os itens de interface não têm testes xUnit; o sistema de login (backend) seguiu TDD com os testes acima
 
 ## 4. Critérios de Conclusão de Cada Etapa

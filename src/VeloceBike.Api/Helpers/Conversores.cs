@@ -15,8 +15,9 @@ public static class Conversores
     /// <summary>
     /// Converte a requisição de item da OS (<see cref="ItemOSRequest"/>)
     /// na entidade <see cref="ItemOS"/> validando o tipo (Peca/Servico).
+    /// O responsável pelo item vem da sessão no servidor (Etapa 6).
     /// </summary>
-    public static ItemOS ConverterItemOS(ItemOSRequest request, int? usuarioPadrao)
+    public static ItemOS ConverterItemOS(ItemOSRequest request, int usuarioId)
     {
         if (!Enum.TryParse<TipoItemOS>(request.Tipo, ignoreCase: true, out var tipo) ||
             !Enum.IsDefined(tipo))
@@ -31,7 +32,7 @@ public static class Conversores
             Quantidade = request.Quantidade,
             ValorUnitario = request.ValorUnitario,
             PecaId = request.PecaId,
-            UsuarioId = request.UsuarioId ?? usuarioPadrao ?? 0
+            UsuarioId = usuarioId
         };
     }
 
@@ -54,27 +55,6 @@ public static class Conversores
 
         throw new ExcecaoRegraDeNegocio(
             $"Data inválida: '{valor}'. Use o formato AAAA-MM-DD.");
-    }
-
-    /// <summary>
-    /// Converte o texto do perfil vindo da query string em <see cref="Perfil"/>
-    /// (Dono, Atendente ou Mecanico), exigindo-o como obrigatório.
-    /// </summary>
-    public static Perfil ConverterPerfil(string? valor)
-    {
-        if (string.IsNullOrWhiteSpace(valor))
-        {
-            throw new ExcecaoRegraDeNegocio(
-                "O perfil do usuário é obrigatório (Dono, Atendente ou Mecanico).");
-        }
-
-        if (!Enum.TryParse<Perfil>(valor, ignoreCase: true, out var perfil) ||
-            !Enum.IsDefined(perfil))
-        {
-            throw new ExcecaoRegraDeNegocio("Perfil de usuário inválido.");
-        }
-
-        return perfil;
     }
 
     /// <summary>

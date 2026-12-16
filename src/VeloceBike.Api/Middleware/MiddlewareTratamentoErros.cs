@@ -29,6 +29,10 @@ public class MiddlewareTratamentoErros
         {
             await _proximo(contexto);
         }
+        catch (ExcecaoCredenciaisInvalidas ex)
+        {
+            await Responder(contexto, StatusCodes.Status401Unauthorized, ex.Message);
+        }
         catch (ExcecaoRegistroNaoEncontrado ex)
         {
             await Responder(contexto, StatusCodes.Status404NotFound, ex.Message);

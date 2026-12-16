@@ -488,7 +488,9 @@ public class OrdemServicoService
             .Include(o => o.Itens)
             .Include(o => o.Cliente)
             .Include(o => o.Bicicleta)
-            .Include(o => o.Atribuicoes)
+            .Include(o => o.Pagamentos)
+            .Include(o => o.Usuario)
+            .Include(o => o.Atribuicoes).ThenInclude(a => a.Usuario)
             .FirstOrDefaultAsync(o => o.Id == ordemServicoId);
     }
 

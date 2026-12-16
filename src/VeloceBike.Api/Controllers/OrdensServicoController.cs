@@ -42,11 +42,8 @@ public class OrdensServicoController : ControllerBase
     [HttpPut("{id:int}/desconto")]
     public async Task<IActionResult> AplicarDesconto(int id, DescontoRequest request)
     {
-        if (!Enum.TryParse<Perfil>(request.UsuarioPerfil, ignoreCase: true, out var perfil) ||
-            !Enum.IsDefined(perfil))
-        {
-            throw new ExcecaoRegraDeNegocio("Perfil de usuário inválido.");
-        }
+        // Perfil vem da sessão no servidor (Etapa 6)
+        var perfil = User.ObterPerfil();
 
         if (!Enum.TryParse<FormaPagamento>(request.FormaPagamento, ignoreCase: true, out var forma) ||
             !Enum.IsDefined(forma))
@@ -69,7 +66,8 @@ public class OrdensServicoController : ControllerBase
                 "Forma de pagamento inválida (Pix, Dinheiro, CartaoDebito ou CartaoCredito).");
         }
 
-        var pagamento = await _financeiro.RegistrarPagamentoAsync(id, forma, request.ValorPago, request.UsuarioId);
+        var pagamento = await _financeiro.RegistrarPagamentoAsync(
+            id, forma, request.ValorPago, User.ObterUsuarioId());
         return CreatedAtAction(nameof(ObterPorId), new { id }, pagamento);
     }
 
@@ -94,12 +92,15 @@ public class OrdensServicoController : ControllerBase
             turno = turnoParse;
         }
 
+        // Responsável pela OS vem da sessão no servidor (Etapa 6)
+        var usuarioId = User.ObterUsuarioId();
+
         var ordem = new OrdemServico
         {
             Tipo = tipo,
             ClienteId = request.ClienteId,
             BicicletaId = request.BicicletaId,
-            UsuarioId = request.UsuarioId,
+            UsuarioId = usuarioId,
             PrevisaoEntrega = request.PrevisaoEntrega,
             Turno = turno,
             RelatoCliente = request.RelatoCliente ?? string.Empty,
@@ -108,7 +109,7 @@ public class OrdensServicoController : ControllerBase
         };
 
         var itens = request.Itens?
-            .Select(item => Conversores.ConverterItemOS(item, request.UsuarioId))
+            .Select(item => Conversores.ConverterItemOS(item, usuarioId))
             .ToList();
 
         var criada = await _servico.CriarAsync(ordem, itens);
@@ -131,12 +132,9 @@ public class OrdensServicoController : ControllerBase
     [HttpPost("{id:int}/itens")]
     public async Task<IActionResult> AdicionarItem(int id, ItemOSRequest request)
     {
-        if (!request.UsuarioId.HasValue)
-        {
-            throw new ExcecaoRegraDeNegocio("O usuário responsável pelo item é obrigatório.");
-        }
-
-        var item = await _servico.AdicionarItemAsync(id, Conversores.ConverterItemOS(request, null));
+        // Responsável pelo item vem da sessão no servidor (Etapa 6)
+        var item = await _servico.AdicionarItemAsync(
+            id, Conversores.ConverterItemOS(request, User.ObterUsuarioId()));
         return CreatedAtAction(nameof(ObterPorId), new { id }, item);
     }
 
@@ -157,7 +155,8 @@ public class OrdensServicoController : ControllerBase
                 "Forma de pagamento inválida (Pix, Dinheiro, CartaoDebito ou CartaoCredito).");
         }
 
-        var sinal = await _financeiro.RegistrarSinalAsync(id, request.PecaId, forma, request.UsuarioId);
+        var sinal = await _financeiro.RegistrarSinalAsync(
+            id, request.PecaId, forma, User.ObterUsuarioId());
         return CreatedAtAction(nameof(ObterPorId), new { id }, sinal);
     }
 
@@ -165,7 +164,8 @@ public class OrdensServicoController : ControllerBase
     public async Task<IActionResult> RegistrarPecaDefeituosa(int id, PecaDefeituosaRequest request)
     {
         var movimento = await _servico.RegistrarPecaDefeituosaAsync(
-            id, request.PecaId, request.Quantidade, request.Motivo ?? string.Empty, request.UsuarioId);
+            id, request.PecaId, request.Quantidade, request.Motivo ?? string.Empty,
+            User.ObterUsuarioId());
         return Ok(movimento);
     }
 }

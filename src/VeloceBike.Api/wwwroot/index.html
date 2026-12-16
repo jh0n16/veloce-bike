@@ -4,32 +4,85 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Oficina Veloce Bike</title>
-    <style>
-        body {
-            font-family: Arial, sans-serif;
-            background: #1a1a2e;
-            color: #eee;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            height: 100vh;
-            margin: 0;
-        }
-        .cartao {
-            background: #16213e;
-            padding: 40px;
-            border-radius: 12px;
-            text-align: center;
-            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.4);
-        }
-        h1 { color: #e94560; margin-bottom: 8px; }
-        p { color: #aaa; }
-    </style>
+    <link rel="stylesheet" href="/css/estilo.css">
 </head>
 <body>
-    <div class="cartao">
-        <h1>Oficina Veloce Bike</h1>
-        <p>Sistema no ar. Frontend em construção.</p>
+    <!-- Tela de login: bloqueia toda a interface até autenticar -->
+    <section id="tela-login" class="tela-login" hidden>
+        <form id="form-login" class="cartao-login" autocomplete="on">
+            <h1 class="marca-login">🚲 Oficina Veloce Bike</h1>
+            <p class="subtitulo-login">Sistema de ordens de serviço e estoque</p>
+
+            <label class="campo">
+                <span>Usuário</span>
+                <input id="login-nome" name="nome" type="text" autocomplete="username"
+                       placeholder="Ex.: Dono, Atendente, Mecanico 1" required>
+            </label>
+
+            <label class="campo">
+                <span>Senha</span>
+                <input id="login-senha" name="senha" type="password"
+                       autocomplete="current-password" placeholder="Senha rápida" required>
+            </label>
+
+            <p id="login-erro" class="mensagem erro" hidden></p>
+
+            <button type="submit" class="btn btn-primario btn-grande">Entrar</button>
+
+            <p class="dica-login">Usuários iniciais: Dono, Atendente, Mecanico 1 a 3 — senha padrão 1234</p>
+        </form>
+    </section>
+
+    <!-- Aplicação: só aparece com sessão ativa -->
+    <div id="app" class="app" hidden>
+        <header class="cabecalho">
+            <span class="marca">🚲 Veloce Bike</span>
+
+            <nav id="menu" class="menu" aria-label="Navegação principal"></nav>
+
+            <div class="usuario-area">
+                <span id="usuario-info" class="usuario-info"></span>
+                <button id="btn-alterar-senha" class="btn btn-suave" type="button">Alterar senha</button>
+                <button id="btn-sair" class="btn btn-suave" type="button">Sair</button>
+            </div>
+        </header>
+
+        <main id="conteudo" class="conteudo" tabindex="-1"></main>
     </div>
+
+    <!-- Modal de troca de senha -->
+    <dialog id="modal-senha" class="modal">
+        <form id="form-senha" method="dialog" class="modal-conteudo">
+            <h2>Alterar senha</h2>
+
+            <label class="campo">
+                <span>Senha atual</span>
+                <input id="senha-atual" type="password" autocomplete="current-password" required>
+            </label>
+
+            <label class="campo">
+                <span>Nova senha (mínimo 4 caracteres)</span>
+                <input id="senha-nova" type="password" autocomplete="new-password" minlength="4" required>
+            </label>
+
+            <label class="campo">
+                <span>Confirmar nova senha</span>
+                <input id="senha-confirmacao" type="password" autocomplete="new-password" minlength="4" required>
+            </label>
+
+            <p id="senha-erro" class="mensagem erro" hidden></p>
+            <p id="senha-ok" class="mensagem ok" hidden></p>
+
+            <div class="modal-acoes">
+                <button type="button" id="senha-cancelar" class="btn btn-suave">Cancelar</button>
+                <button type="submit" class="btn btn-primario">Salvar nova senha</button>
+            </div>
+        </form>
+    </dialog>
+
+    <!-- Avisos flutuantes (sucesso/erro das ações) -->
+    <div id="avisos" class="avisos" aria-live="polite"></div>
+
+    <script type="module" src="/js/app.js"></script>
 </body>
 </html>

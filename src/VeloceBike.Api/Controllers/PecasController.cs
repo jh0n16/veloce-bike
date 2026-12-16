@@ -1,6 +1,6 @@
 using Microsoft.AspNetCore.Mvc;
 using VeloceBike.Api.Dtos;
-using VeloceBike.Api.Excecoes;
+using VeloceBike.Api.Helpers;
 using VeloceBike.Api.Models;
 using VeloceBike.Api.Servicos;
 
@@ -46,12 +46,9 @@ public class PecasController : ControllerBase
     [HttpPut("{id:int}/precos")]
     public async Task<IActionResult> AlterarPrecos(int id, PrecosRequest request)
     {
-        if (!Enum.TryParse<Perfil>(request.UsuarioPerfil, ignoreCase: true, out var perfil))
-        {
-            throw new ExcecaoRegraDeNegocio("Perfil de usuário inválido.");
-        }
-
-        await _servico.AlterarPrecosAsync(id, request.PrecoCusto, request.PrecoVenda, perfil);
+        // Perfil vem da sessão no servidor (Etapa 6)
+        await _servico.AlterarPrecosAsync(
+            id, request.PrecoCusto, request.PrecoVenda, User.ObterPerfil());
         var peca = await _servico.ObterPorIdAsync(id);
         return Ok(peca);
     }
@@ -59,12 +56,8 @@ public class PecasController : ControllerBase
     [HttpPost("{id:int}/entrada")]
     public async Task<IActionResult> RegistrarEntrada(int id, EntradaRequest request)
     {
-        if (!Enum.TryParse<Perfil>(request.UsuarioPerfil, ignoreCase: true, out var perfil))
-        {
-            throw new ExcecaoRegraDeNegocio("Perfil de usuário inválido.");
-        }
-
-        await _servico.RegistrarEntradaAsync(id, request.Quantidade, perfil,
+        // Perfil vem da sessão no servidor (Etapa 6)
+        await _servico.RegistrarEntradaAsync(id, request.Quantidade, User.ObterPerfil(),
             request.NovoPrecoCusto, request.NovoPrecoVenda);
         var peca = await _servico.ObterPorIdAsync(id);
         return Ok(peca);
