@@ -3,12 +3,16 @@ using VeloceBike.Api.Models;
 namespace VeloceBike.Api.Helpers;
 
 /// <summary>
-/// Formata o <see cref="StatusOS"/> em texto legível para mensagens
-/// de erro e notificações (ex.: "Aguardando Avaliação").
+/// Formatadores de texto legível usados em mensagens de erro e
+/// notificações (funções puras de formatação).
 /// </summary>
-public static class FormatadorStatus
+public static class Formatadores
 {
-    public static string Formatar(StatusOS status) => status switch
+    /// <summary>
+    /// Formata o <see cref="StatusOS"/> em texto legível
+    /// (ex.: "Aguardando Avaliação").
+    /// </summary>
+    public static string FormatarStatus(StatusOS status) => status switch
     {
         StatusOS.AguardandoAvaliacao => "Aguardando Avaliação",
         StatusOS.AguardandoAprovacao => "Aguardando Aprovação do Cliente",

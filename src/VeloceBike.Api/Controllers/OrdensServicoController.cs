@@ -108,7 +108,7 @@ public class OrdensServicoController : ControllerBase
         };
 
         var itens = request.Itens?
-            .Select(item => ConversorItemOS.Converter(item, request.UsuarioId))
+            .Select(item => Conversores.ConverterItemOS(item, request.UsuarioId))
             .ToList();
 
         var criada = await _servico.CriarAsync(ordem, itens);
@@ -136,7 +136,7 @@ public class OrdensServicoController : ControllerBase
             throw new ExcecaoRegraDeNegocio("O usuário responsável pelo item é obrigatório.");
         }
 
-        var item = await _servico.AdicionarItemAsync(id, ConversorItemOS.Converter(request, null));
+        var item = await _servico.AdicionarItemAsync(id, Conversores.ConverterItemOS(request, null));
         return CreatedAtAction(nameof(ObterPorId), new { id }, item);
     }
 

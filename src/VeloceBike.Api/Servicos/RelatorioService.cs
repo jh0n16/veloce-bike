@@ -33,7 +33,7 @@ public class RelatorioService
     {
         ValidarPerfilDono(usuarioPerfil);
         var (inicio, fim) = ResolverPeriodo(de, ate);
-        var (inicioDt, fimDt) = ConversorPeriodo.ConverterParaDatas(inicio, fim);
+        var (inicioDt, fimDt) = Conversores.ConverterParaDatas(inicio, fim);
 
         var encerradas = await _contexto.OrdensServico
             .AsNoTracking()
@@ -79,7 +79,7 @@ public class RelatorioService
     {
         ValidarPerfilDono(usuarioPerfil);
         var (inicio, fim) = ResolverPeriodo(de, ate);
-        var (inicioDt, fimDt) = ConversorPeriodo.ConverterParaDatas(inicio, fim);
+        var (inicioDt, fimDt) = Conversores.ConverterParaDatas(inicio, fim);
 
         var perdas = await _contexto.MovimentacoesEstoque
             .AsNoTracking()
@@ -144,7 +144,7 @@ public class RelatorioService
     {
         ValidarPerfilDono(usuarioPerfil);
         var (inicio, fim) = ResolverPeriodo(de, ate);
-        var (inicioDt, fimDt) = ConversorPeriodo.ConverterParaDatas(inicio, fim);
+        var (inicioDt, fimDt) = Conversores.ConverterParaDatas(inicio, fim);
 
         var encerradas = await _contexto.OrdensServico
             .AsNoTracking()

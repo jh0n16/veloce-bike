@@ -27,8 +27,8 @@ public class RelatoriosController : ControllerBase
         [FromQuery] string? de, [FromQuery] string? ate, [FromQuery] string? perfil)
     {
         var relatorio = await _servico.ObterFaturamentoAsync(
-            ConversorData.Converter(de), ConversorData.Converter(ate),
-            ConversorPerfil.Converter(perfil));
+            Conversores.ConverterData(de), Conversores.ConverterData(ate),
+            Conversores.ConverterPerfil(perfil));
         return Ok(relatorio);
     }
 
@@ -38,8 +38,8 @@ public class RelatoriosController : ControllerBase
         [FromQuery] string? de, [FromQuery] string? ate, [FromQuery] string? perfil)
     {
         var relatorio = await _servico.ObterPrejuizosGarantiasAsync(
-            ConversorData.Converter(de), ConversorData.Converter(ate),
-            ConversorPerfil.Converter(perfil));
+            Conversores.ConverterData(de), Conversores.ConverterData(ate),
+            Conversores.ConverterPerfil(perfil));
         return Ok(relatorio);
     }
 
@@ -49,8 +49,8 @@ public class RelatoriosController : ControllerBase
         [FromQuery] string? de, [FromQuery] string? ate, [FromQuery] string? perfil)
     {
         var relatorio = await _servico.ObterProdutividadeAsync(
-            ConversorData.Converter(de), ConversorData.Converter(ate),
-            ConversorPerfil.Converter(perfil));
+            Conversores.ConverterData(de), Conversores.ConverterData(ate),
+            Conversores.ConverterPerfil(perfil));
         return Ok(relatorio);
     }
 }

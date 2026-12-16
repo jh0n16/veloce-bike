@@ -194,7 +194,7 @@ public class OrdemServicoService
         if (!TransicoesPermitidas[ordem.Status].Contains(novoStatus))
         {
             throw new ExcecaoRegraDeNegocio(
-                $"Transição de status inválida: {FormatadorStatus.Formatar(ordem.Status)} → {FormatadorStatus.Formatar(novoStatus)}.");
+                $"Transição de status inválida: {Formatadores.FormatarStatus(ordem.Status)} → {Formatadores.FormatarStatus(novoStatus)}.");
         }
 
         // Regras específicas por tipo de OS na avaliação inicial
