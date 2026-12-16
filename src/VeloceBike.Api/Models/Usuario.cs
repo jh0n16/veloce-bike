@@ -1,12 +1,5 @@
 namespace VeloceBike.Api.Models;
 
-public enum Perfil
-{
-    Dono,
-    Atendente,
-    Mecanico
-}
-
 public class Usuario
 {
     public int Id { get; set; }
