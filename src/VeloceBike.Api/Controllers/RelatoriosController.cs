@@ -1,7 +1,5 @@
-using System.Globalization;
 using Microsoft.AspNetCore.Mvc;
-using VeloceBike.Api.Excecoes;
-using VeloceBike.Api.Models;
+using VeloceBike.Api.Helpers;
 using VeloceBike.Api.Servicos;
 
 namespace VeloceBike.Api.Controllers;
@@ -29,7 +27,8 @@ public class RelatoriosController : ControllerBase
         [FromQuery] string? de, [FromQuery] string? ate, [FromQuery] string? perfil)
     {
         var relatorio = await _servico.ObterFaturamentoAsync(
-            ConverterData(de), ConverterData(ate), ConverterPerfil(perfil));
+            ConversorData.Converter(de), ConversorData.Converter(ate),
+            ConversorPerfil.Converter(perfil));
         return Ok(relatorio);
     }
 
@@ -39,7 +38,8 @@ public class RelatoriosController : ControllerBase
         [FromQuery] string? de, [FromQuery] string? ate, [FromQuery] string? perfil)
     {
         var relatorio = await _servico.ObterPrejuizosGarantiasAsync(
-            ConverterData(de), ConverterData(ate), ConverterPerfil(perfil));
+            ConversorData.Converter(de), ConversorData.Converter(ate),
+            ConversorPerfil.Converter(perfil));
         return Ok(relatorio);
     }
 
@@ -49,43 +49,8 @@ public class RelatoriosController : ControllerBase
         [FromQuery] string? de, [FromQuery] string? ate, [FromQuery] string? perfil)
     {
         var relatorio = await _servico.ObterProdutividadeAsync(
-            ConverterData(de), ConverterData(ate), ConverterPerfil(perfil));
+            ConversorData.Converter(de), ConversorData.Converter(ate),
+            ConversorPerfil.Converter(perfil));
         return Ok(relatorio);
-    }
-
-    // --- Validações da query string ---
-
-    private static DateOnly? ConverterData(string? valor)
-    {
-        if (string.IsNullOrWhiteSpace(valor))
-        {
-            return null;
-        }
-
-        if (DateOnly.TryParse(valor, CultureInfo.InvariantCulture, DateTimeStyles.None, out var data) ||
-            DateOnly.TryParse(valor, new CultureInfo("pt-BR"), DateTimeStyles.None, out data))
-        {
-            return data;
-        }
-
-        throw new ExcecaoRegraDeNegocio(
-            $"Data inválida: '{valor}'. Use o formato AAAA-MM-DD.");
-    }
-
-    private static Perfil ConverterPerfil(string? valor)
-    {
-        if (string.IsNullOrWhiteSpace(valor))
-        {
-            throw new ExcecaoRegraDeNegocio(
-                "O perfil do usuário é obrigatório (Dono, Atendente ou Mecanico).");
-        }
-
-        if (!Enum.TryParse<Perfil>(valor, ignoreCase: true, out var perfil) ||
-            !Enum.IsDefined(perfil))
-        {
-            throw new ExcecaoRegraDeNegocio("Perfil de usuário inválido.");
-        }
-
-        return perfil;
     }
 }

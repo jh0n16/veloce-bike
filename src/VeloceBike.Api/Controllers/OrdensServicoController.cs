@@ -1,6 +1,7 @@
 using Microsoft.AspNetCore.Mvc;
 using VeloceBike.Api.Dtos;
 using VeloceBike.Api.Excecoes;
+using VeloceBike.Api.Helpers;
 using VeloceBike.Api.Models;
 using VeloceBike.Api.Servicos;
 
@@ -107,7 +108,7 @@ public class OrdensServicoController : ControllerBase
         };
 
         var itens = request.Itens?
-            .Select(item => ConverterItem(item, request.UsuarioId))
+            .Select(item => ConversorItemOS.Converter(item, request.UsuarioId))
             .ToList();
 
         var criada = await _servico.CriarAsync(ordem, itens);
@@ -135,7 +136,7 @@ public class OrdensServicoController : ControllerBase
             throw new ExcecaoRegraDeNegocio("O usuário responsável pelo item é obrigatório.");
         }
 
-        var item = await _servico.AdicionarItemAsync(id, ConverterItem(request, null));
+        var item = await _servico.AdicionarItemAsync(id, ConversorItemOS.Converter(request, null));
         return CreatedAtAction(nameof(ObterPorId), new { id }, item);
     }
 
@@ -166,24 +167,5 @@ public class OrdensServicoController : ControllerBase
         var movimento = await _servico.RegistrarPecaDefeituosaAsync(
             id, request.PecaId, request.Quantidade, request.Motivo ?? string.Empty, request.UsuarioId);
         return Ok(movimento);
-    }
-
-    private static ItemOS ConverterItem(ItemOSRequest request, int? usuarioPadrao)
-    {
-        if (!Enum.TryParse<TipoItemOS>(request.Tipo, ignoreCase: true, out var tipo) ||
-            !Enum.IsDefined(tipo))
-        {
-            throw new ExcecaoRegraDeNegocio("Tipo de item inválido (Peca ou Servico).");
-        }
-
-        return new ItemOS
-        {
-            Tipo = tipo,
-            Descricao = request.Descricao ?? string.Empty,
-            Quantidade = request.Quantidade,
-            ValorUnitario = request.ValorUnitario,
-            PecaId = request.PecaId,
-            UsuarioId = request.UsuarioId ?? usuarioPadrao ?? 0
-        };
     }
 }

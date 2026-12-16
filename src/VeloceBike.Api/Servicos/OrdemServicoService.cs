@@ -1,6 +1,7 @@
 using Microsoft.EntityFrameworkCore;
 using VeloceBike.Api.Data;
 using VeloceBike.Api.Excecoes;
+using VeloceBike.Api.Helpers;
 using VeloceBike.Api.Models;
 
 namespace VeloceBike.Api.Servicos;
@@ -193,7 +194,7 @@ public class OrdemServicoService
         if (!TransicoesPermitidas[ordem.Status].Contains(novoStatus))
         {
             throw new ExcecaoRegraDeNegocio(
-                $"Transição de status inválida: {FormatarStatus(ordem.Status)} → {FormatarStatus(novoStatus)}.");
+                $"Transição de status inválida: {FormatadorStatus.Formatar(ordem.Status)} → {FormatadorStatus.Formatar(novoStatus)}.");
         }
 
         // Regras específicas por tipo de OS na avaliação inicial
@@ -552,16 +553,4 @@ public class OrdemServicoService
 
         return itens.Sum(i => i.Quantidade * i.ValorUnitario);
     }
-
-    private static string FormatarStatus(StatusOS status) => status switch
-    {
-        StatusOS.AguardandoAvaliacao => "Aguardando Avaliação",
-        StatusOS.AguardandoAprovacao => "Aguardando Aprovação do Cliente",
-        StatusOS.PausadaImprevisto => "Pausada (Imprevisto)",
-        StatusOS.EmExecucao => "Em Execução",
-        StatusOS.ProntaParaRetirada => "Pronta para Retirada",
-        StatusOS.Encerrada => "Encerrada",
-        StatusOS.Cancelada => "Cancelada",
-        _ => status.ToString()
-    };
 }

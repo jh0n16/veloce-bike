@@ -2,6 +2,7 @@ using Microsoft.EntityFrameworkCore;
 using VeloceBike.Api.Data;
 using VeloceBike.Api.Dtos;
 using VeloceBike.Api.Excecoes;
+using VeloceBike.Api.Helpers;
 using VeloceBike.Api.Models;
 
 namespace VeloceBike.Api.Servicos;
@@ -32,7 +33,7 @@ public class RelatorioService
     {
         ValidarPerfilDono(usuarioPerfil);
         var (inicio, fim) = ResolverPeriodo(de, ate);
-        var (inicioDt, fimDt) = ConverterParaDatas(inicio, fim);
+        var (inicioDt, fimDt) = ConversorPeriodo.ConverterParaDatas(inicio, fim);
 
         var encerradas = await _contexto.OrdensServico
             .AsNoTracking()
@@ -78,7 +79,7 @@ public class RelatorioService
     {
         ValidarPerfilDono(usuarioPerfil);
         var (inicio, fim) = ResolverPeriodo(de, ate);
-        var (inicioDt, fimDt) = ConverterParaDatas(inicio, fim);
+        var (inicioDt, fimDt) = ConversorPeriodo.ConverterParaDatas(inicio, fim);
 
         var perdas = await _contexto.MovimentacoesEstoque
             .AsNoTracking()
@@ -143,7 +144,7 @@ public class RelatorioService
     {
         ValidarPerfilDono(usuarioPerfil);
         var (inicio, fim) = ResolverPeriodo(de, ate);
-        var (inicioDt, fimDt) = ConverterParaDatas(inicio, fim);
+        var (inicioDt, fimDt) = ConversorPeriodo.ConverterParaDatas(inicio, fim);
 
         var encerradas = await _contexto.OrdensServico
             .AsNoTracking()
@@ -243,8 +244,4 @@ public class RelatorioService
 
         return (inicio, fim);
     }
-
-    /// <summary>Converte o período (DateOnly) em limites de data/hora inclusivos.</summary>
-    private static (DateTime Inicio, DateTime Fim) ConverterParaDatas(DateOnly inicio, DateOnly fim)
-        => (inicio.ToDateTime(TimeOnly.MinValue), fim.ToDateTime(TimeOnly.MaxValue));
 }
