@@ -1,4 +1,5 @@
 using Microsoft.AspNetCore.Mvc;
+using VeloceBike.Api.Dtos;
 using VeloceBike.Api.Excecoes;
 using VeloceBike.Api.Models;
 using VeloceBike.Api.Servicos;
@@ -186,41 +187,3 @@ public class OrdensServicoController : ControllerBase
         };
     }
 }
-
-// Requisições das rotas de ordens de serviço
-public record CriacaoOSRequest(
-    string Tipo,
-    int ClienteId,
-    int BicicletaId,
-    int UsuarioId,
-    DateOnly? PrevisaoEntrega,
-    string? Turno,
-    string RelatoCliente,
-    string? Acessorios,
-    List<ItemOSRequest>? Itens,
-    int? OrdemServicoOriginalId = null);
-
-public record ItemOSRequest(
-    string Tipo,
-    string Descricao,
-    int Quantidade,
-    decimal ValorUnitario,
-    int? PecaId = null,
-    int? UsuarioId = null);
-
-public record StatusRequest(string NovoStatus);
-
-public record AtribuicaoRequest(int UsuarioId);
-
-// Requisição da trava de desconto (Etapa 3): perfil e forma no corpo,
-// no mesmo padrão do PecasController (sem login/token na V1)
-public record DescontoRequest(decimal Percentual, string FormaPagamento, string UsuarioPerfil);
-
-// Requisição de registro de pagamento (Etapa 3)
-public record PagamentoRequest(string FormaPagamento, decimal ValorPago, int UsuarioId);
-
-// Requisição do sinal de encomenda de 50% (Etapa 4)
-public record SinalRequest(int PecaId, string FormaPagamento, int UsuarioId);
-
-// Requisição de baixa por Perda/Defeito de peça avariada (Etapa 4)
-public record PecaDefeituosaRequest(int PecaId, int Quantidade, string? Motivo, int UsuarioId);

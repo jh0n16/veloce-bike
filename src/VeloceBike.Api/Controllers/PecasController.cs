@@ -1,4 +1,5 @@
 using Microsoft.AspNetCore.Mvc;
+using VeloceBike.Api.Dtos;
 using VeloceBike.Api.Excecoes;
 using VeloceBike.Api.Models;
 using VeloceBike.Api.Servicos;
@@ -69,7 +70,3 @@ public class PecasController : ControllerBase
         return Ok(peca);
     }
 }
-
-// Requisições das rotas de peças
-public record PrecosRequest(decimal PrecoCusto, decimal PrecoVenda, string UsuarioPerfil);
-public record EntradaRequest(int Quantidade, string UsuarioPerfil, decimal? NovoPrecoCusto = null, decimal? NovoPrecoVenda = null);

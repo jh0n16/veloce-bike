@@ -1,5 +1,6 @@
 using Microsoft.EntityFrameworkCore;
 using VeloceBike.Api.Data;
+using VeloceBike.Api.Dtos;
 using VeloceBike.Api.Models;
 
 namespace VeloceBike.Api.Servicos;
